@@ -5,5 +5,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "httpx>=0.28.1",
+    "load-dotenv>=0.1.0",
     "streamlit>=1.55.0",
 ]
