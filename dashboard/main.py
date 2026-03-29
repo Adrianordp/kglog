@@ -86,12 +86,91 @@ else:
 st.markdown("## Edit Body Measurements")
 if last_measurement:
     with st.form("edit_measurement_form"):
-        bust = st.number_input("Bust (cm)", value=last_measurement.bust)
+        measure_date = st.date_input("Measurement date", value=last_measurement.measure_date)
         height = st.number_input("Height (cm)", value=last_measurement.height)
+        neck = st.number_input("Neck (cm)", value=last_measurement.neck)
+        neck_to_shoulder = st.number_input("Neck to shoulder length (cm)", value=last_measurement.neck_to_shoulder)
+        sleeve = st.number_input("Sleeve length (cm)", value=last_measurement.sleeve)
+        bust = st.number_input("Bust (cm)", value=last_measurement.bust)
+        left_arm = st.number_input("Left arm (cm)", value=last_measurement.left_arm)
+        right_arm = st.number_input("Right arm (cm)", value=last_measurement.right_arm)
+        waist = st.number_input("Waist (cm)", value=last_measurement.waist)
+        hip = st.number_input("Hip (cm)", value=last_measurement.hip)
+        inseam_to_ankle = st.number_input("Inseam to ankle length (cm)", value=last_measurement.inseam_to_ankle)
+        left_leg = st.number_input("Left leg (cm)", value=last_measurement.left_leg)
+        right_leg = st.number_input("Right leg (cm)", value=last_measurement.right_leg)
+        left_calf = st.number_input("Left calf (cm)", value=last_measurement.left_calf)
+        right_calf = st.number_input("Right calf (cm)", value=last_measurement.right_calf)
+        shoulders = st.number_input("Shoulders (cm)", value=last_measurement.shoulders)
+        trunk = st.number_input("Trunk (cm)", value=last_measurement.trunk)
+        pelvis = st.number_input("Pelvis (cm)", value=last_measurement.pelvis)
+
+
         submit = st.form_submit_button("Update")
 
         if submit:
-            st.write(f"Updated bust: {bust} cm, height: {height} cm")
+            if height != last_measurement.height:
+                st.write(f"Height updated from {last_measurement.height} cm to {height} cm")
+            if neck != last_measurement.neck:
+                st.write(f"Neck updated from {last_measurement.neck} cm to {neck} cm")
+            if neck_to_shoulder != last_measurement.neck_to_shoulder:
+                st.write(f"Neck to shoulder length updated from {last_measurement.neck_to_shoulder} cm to {neck_to_shoulder} cm")
+            if sleeve != last_measurement.sleeve:
+                st.write(f"Sleeve length updated from {last_measurement.sleeve} cm to {sleeve} cm")
+            if bust != last_measurement.bust:
+                st.write(f"Bust updated from {last_measurement.bust} cm to {bust} cm")
+            if left_arm != last_measurement.left_arm:
+                st.write(f"Left arm updated from {last_measurement.left_arm} cm to {left_arm} cm")
+            if right_arm != last_measurement.right_arm:
+                st.write(f"Right arm updated from {last_measurement.right_arm} cm to {right_arm} cm")
+            if waist != last_measurement.waist:
+                st.write(f"Waist updated from {last_measurement.waist} cm to {waist} cm")
+            if hip != last_measurement.hip:
+                st.write(f"Hip updated from {last_measurement.hip} cm to {hip} cm")
+            if inseam_to_ankle != last_measurement.inseam_to_ankle:
+                st.write(f"Inseam to ankle length updated from {last_measurement.inseam_to_ankle} cm to {inseam_to_ankle} cm")
+            if left_leg != last_measurement.left_leg:
+                st.write(f"Left leg updated from {last_measurement.left_leg} cm to {left_leg} cm")
+            if right_leg != last_measurement.right_leg:
+                st.write(f"Right leg updated from {last_measurement.right_leg} cm to {right_leg} cm")
+            if left_calf != last_measurement.left_calf:
+                st.write(f"Left calf updated from {last_measurement.left_calf} cm to {left_calf} cm")
+            if right_calf != last_measurement.right_calf:
+                st.write(f"Right calf updated from {last_measurement.right_calf} cm to {right_calf} cm")
+            if shoulders != last_measurement.shoulders:
+                st.write(f"Shoulders updated from {last_measurement.shoulders} cm to {shoulders} cm")
+            if trunk != last_measurement.trunk:
+                st.write(f"Trunk updated from {last_measurement.trunk} cm to {trunk} cm")
+            if pelvis != last_measurement.pelvis:
+                st.write(f"Pelvis updated from {last_measurement.pelvis} cm to {pelvis} cm")
 else:
     st.write("No body measurements to edit for the first user.")
 
+st.markdown("## Edit Body Composition")
+if last_composition:
+    with st.form("edit_composition_form"):
+        measure_date = st.date_input("Measurement date", value=last_composition.measure_date)
+        weight = st.number_input("Weight (kg)", value=last_composition.weight)
+        fat_percentage = st.number_input("Body fat percentage (%)", value=last_composition.fat_percentage * 100) / 100
+        muscle_percentage = st.number_input("Muscle mass percentage (%)", value=last_composition.muscle_percentage * 100) / 100
+        bone_percentage = st.number_input("Bone mass percentage (%)", value=last_composition.bone_percentage * 100) / 100
+        water_percentage = st.number_input("Water percentage (%)", value=last_composition.water_percentage * 100) / 100
+        visceral_fat = st.number_input("Visceral fat level (cm²)", value=last_composition.visceral_fat)
+
+        submit = st.form_submit_button("Update")
+
+        if submit:
+            if weight != last_composition.weight:
+                st.write(f"Weight updated from {last_composition.weight} kg to {weight} kg")
+            if fat_percentage != last_composition.fat_percentage:
+                st.write(f"Body fat percentage updated from {last_composition.fat_percentage * 100}% to {fat_percentage * 100}%")
+            if muscle_percentage != last_composition.muscle_percentage:
+                st.write(f"Muscle mass percentage updated from {last_composition.muscle_percentage * 100}% to {muscle_percentage * 100}%")
+            if bone_percentage != last_composition.bone_percentage:
+                st.write(f"Bone mass percentage updated from {last_composition.bone_percentage * 100}% to {bone_percentage * 100}%")
+            if water_percentage != last_composition.water_percentage:
+                st.write(f"Water percentage updated from {last_composition.water_percentage * 100}% to {water_percentage * 100}%")
+            if visceral_fat != last_composition.visceral_fat:
+                st.write(f"Visceral fat level updated from {last_composition.visceral_fat} cm² to {visceral_fat} cm²")
+else:
+    st.write("No body composition data to edit for the first user.")
