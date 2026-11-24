@@ -4,6 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_async_db
+from app.core.security import get_password_hash
+from app.entities.user import User
 from app.repositories.user_repository import UserRepository
 from app.schemas.user_schema import UserCreate, UserRead, UserUpdate
 
@@ -28,7 +30,15 @@ async def create_user_endpoint(
     """
     Create a new user with the provided information.
     """
-    return await UserRepository(db).create_user(user)
+    user_entity = User(
+        username=user.username,
+        email=user.email,
+        password_hash=get_password_hash(user.password.get_secret_value()),
+        date_of_birth=user.date_of_birth,
+        gender=user.gender,
+    )
+
+    return await UserRepository(db).create_user(user_entity)
 
 
 @router.get(
@@ -98,7 +108,14 @@ async def update_user_endpoint(
     - **email**: User's email address
     - **password**: User's password (will be hashed before storing)
     """
-    return await UserRepository(db).update_user(id, user)
+    user_entity = User(
+        username=user.username,
+        email=user.email,
+        password_hash=get_password_hash(user.password.get_secret_value()),
+        date_of_birth=user.date_of_birth,
+        gender=user.gender,
+    )
+    return await UserRepository(db).update_user(id, user_entity)
 
 
 @router.delete(

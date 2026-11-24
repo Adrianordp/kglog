@@ -5,16 +5,15 @@ Repository for managing users in the database.
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import get_password_hash
+from app.entities.user import User
 from app.models.user_model import UserModel
-from app.schemas.user_schema import UserCreate, UserUpdate
 
 
 class UserRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def get_users(self) -> list[UserModel]:
+    async def get_users(self) -> list[User]:
         """
         Get all users.
         """
@@ -22,9 +21,9 @@ class UserRepository:
         query = await self.session.execute(stmt)
         result = query.scalars().all()
 
-        return result
+        return [user.to_entity() for user in result]
 
-    async def get_user_by_id(self, id: int) -> UserModel | None:
+    async def get_user_by_id(self, id: int) -> User | None:
         """
         Get a user by ID.
         """
@@ -32,24 +31,20 @@ class UserRepository:
         query = await self.session.execute(stmt)
         result = query.scalar_one_or_none()
 
-        return result
+        return result.to_entity() if result else None
 
-    async def create_user(self, user: UserCreate) -> UserModel:
+    async def create_user(self, user: User) -> User:
         """
         Create a new user.
         """
-        user_data = user.model_dump(exclude={"password"})
-        user_data["password_hash"] = get_password_hash(
-            user.password.get_secret_value()
-        )
-        new_user = UserModel(**user_data)
+        new_user = UserModel.from_entity(user)
         self.session.add(new_user)
         await self.session.commit()
         await self.session.refresh(new_user)
 
-        return new_user
+        return new_user.to_entity()
 
-    async def update_user(self, id: int, user: UserUpdate) -> UserModel:
+    async def update_user(self, id: int, user: User) -> User:
         """
         Update an existing user.
         """
@@ -60,20 +55,17 @@ class UserRepository:
         if not query_element:
             raise ValueError(f"User with id {id} not found")
 
-        update_data = user.model_dump(
-            exclude={"password"}, exclude_unset=True, exclude_none=True
-        )
-        if user.password is not None:
-            update_data["password_hash"] = get_password_hash(
-                user.password.get_secret_value()
-            )
-        for key, value in update_data.items():
+        for key, value in user.__dict__.items():
+            if key == "id":
+                continue
+            if value is None:
+                continue
             setattr(query_element, key, value)
 
         await self.session.commit()
         await self.session.refresh(query_element)
 
-        return query_element
+        return query_element.to_entity()
 
     async def delete_user(self, id: int) -> None:
         """
