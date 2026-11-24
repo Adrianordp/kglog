@@ -17,7 +17,7 @@ from datetime import UTC, date, datetime
 from sqlalchemy import Date, DateTime, Enum, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.entities.user import Gender
+from app.entities.user import Gender, User
 from app.models.base import Base
 from app.models.body_composition_model import BodyCompositionModel
 from app.models.body_measurements_model import BodyMeasurementsModel
@@ -56,3 +56,28 @@ class UserModel(Base):
         back_populates="user",
         cascade="all, delete-orphan",
     )
+
+    def to_entity(self) -> User:
+        return User(
+            id=self.id,
+            username=self.username,
+            email=self.email,
+            password_hash=self.password_hash,
+            date_of_birth=self.date_of_birth,
+            gender=self.gender,
+            created_at=self.created_at,
+            updated_at=self.updated_at,
+        )
+
+    @classmethod
+    def from_entity(cls, entity: User) -> "UserModel":
+        return cls(
+            id=entity.id,
+            username=entity.username,
+            email=entity.email,
+            password_hash=entity.password_hash,
+            date_of_birth=entity.date_of_birth,
+            gender=entity.gender,
+            created_at=entity.created_at,
+            updated_at=entity.updated_at,
+        )

@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING
 from sqlalchemy import DateTime, Float, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.entities.body_measurement import BodyMeasurement
 from app.models.base import Base
 
 if TYPE_CHECKING:
@@ -70,3 +71,52 @@ class BodyMeasurementsModel(Base):
     user: Mapped["UserModel"] = relationship(
         "UserModel", back_populates="body_measurements"
     )
+
+    def to_entity(self) -> BodyMeasurement:
+        return BodyMeasurement(
+            id=self.id,
+            id_user=self.id_user,
+            measure_date=self.measure_date,
+            height=self.height,
+            neck=self.neck,
+            neck_to_shoulder=self.neck_to_shoulder,
+            sleeve=self.sleeve,
+            bust=self.bust,
+            left_arm=self.left_arm,
+            right_arm=self.right_arm,
+            waist=self.waist,
+            hip=self.hip,
+            inseam_to_ankle=self.inseam_to_ankle,
+            left_leg=self.left_leg,
+            right_leg=self.right_leg,
+            left_calf=self.left_calf,
+            right_calf=self.right_calf,
+            shoulders=self.shoulders,
+            trunk=self.trunk,
+            pelvis=self.pelvis,
+        )
+
+    @classmethod
+    def from_entity(cls, entity: BodyMeasurement) -> "BodyMeasurementsModel":
+        return cls(
+            id=entity.id,
+            id_user=entity.id_user,
+            measure_date=entity.measure_date,
+            height=entity.height,
+            neck=entity.neck,
+            neck_to_shoulder=entity.neck_to_shoulder,
+            sleeve=entity.sleeve,
+            bust=entity.bust,
+            left_arm=entity.left_arm,
+            right_arm=entity.right_arm,
+            waist=entity.waist,
+            hip=entity.hip,
+            inseam_to_ankle=entity.inseam_to_ankle,
+            left_leg=entity.left_leg,
+            right_leg=entity.right_leg,
+            left_calf=entity.left_calf,
+            right_calf=entity.right_calf,
+            shoulders=entity.shoulders,
+            trunk=entity.trunk,
+            pelvis=entity.pelvis,
+        )
