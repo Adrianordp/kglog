@@ -73,8 +73,7 @@ async def get_body_compositions_endpoint(
     },
 )
 async def get_body_composition_by_id_endpoint(
-    id: int,
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    id: int, db: Annotated[AsyncSession, Depends(get_async_db)]
 ) -> BodyCompositionRead:
     """
     Retrieve details of a specific body composition by its ID.
@@ -102,8 +101,7 @@ async def get_body_composition_by_id_endpoint(
     },
 )
 async def get_body_compositions_by_user_id_endpoint(
-    id_user: int,
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    id_user: int, db: Annotated[AsyncSession, Depends(get_async_db)]
 ) -> list[BodyCompositionRead]:
     """
     Retrieve a list of body compositions for a specific user.
@@ -165,8 +163,7 @@ async def update_body_composition_endpoint(
     },
 )
 async def delete_body_composition_endpoint(
-    id: int,
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    id: int, db: Annotated[AsyncSession, Depends(get_async_db)]
 ) -> None:
     """
     Delete an existing body composition by its ID.
