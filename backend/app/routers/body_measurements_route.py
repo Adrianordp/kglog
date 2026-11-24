@@ -5,12 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_async_db
 from app.repositories.body_measurements_repository import (
-    create_body_measurement,
-    delete_body_measurement,
-    get_body_measurement_by_id,
-    get_body_measurement_by_user_id,
-    get_body_measurements,
-    update_body_measurement,
+    BodyMeasurementsRepository,
 )
 from app.schemas.body_measurements_schema import (
     BodyMeasurementCreate,
@@ -40,7 +35,9 @@ async def create_body_measurement_endpoint(
     """
     Create a new body measurement with the provided information.
     """
-    return await create_body_measurement(db, body_measurement)
+    return await BodyMeasurementsRepository(db).create_body_measurement(
+        body_measurement
+    )
 
 
 @router.get(
@@ -61,7 +58,7 @@ async def get_body_measurements_endpoint(
     """
     Retrieve a list of all body measurements.
     """
-    return await get_body_measurements(db)
+    return await BodyMeasurementsRepository(db).get_body_measurements()
 
 
 @router.get(
@@ -82,7 +79,9 @@ async def get_body_measurement_by_id_endpoint(
     """
     Retrieve details of a body measurement by its unique ID.
     """
-    body_measurement = await get_body_measurement_by_id(db, id)
+    body_measurement = await BodyMeasurementsRepository(
+        db
+    ).get_body_measurement_by_id(id)
 
     if not body_measurement:
         raise HTTPException(
@@ -111,7 +110,9 @@ async def get_body_measurements_by_user_id_endpoint(
     """
     Retrieve a list of body measurements for a specific user by their unique ID.
     """
-    return await get_body_measurement_by_user_id(db, user_id)
+    return await BodyMeasurementsRepository(db).get_body_measurement_by_user_id(
+        user_id
+    )
 
 
 @router.put(
@@ -135,9 +136,9 @@ async def update_body_measurement_endpoint(
     Update the details of an existing body measurement by its unique ID.
     """
     try:
-        updated_body_measurement = await update_body_measurement(
-            db, id, body_measurement
-        )
+        updated_body_measurement = await BodyMeasurementsRepository(
+            db
+        ).update_body_measurement(id, body_measurement)
         return updated_body_measurement
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -161,6 +162,6 @@ async def delete_body_measurement_endpoint(
     Delete an existing body measurement by its unique ID.
     """
     try:
-        await delete_body_measurement(db, id)
+        await BodyMeasurementsRepository(db).delete_body_measurement(id)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

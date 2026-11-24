@@ -7,7 +7,7 @@ from app.core.database import AsyncGenerator, AsyncSession, get_async_db
 from app.models.body_composition_model import BodyComposition
 from app.models.body_measurements_model import BodyMeasurements
 from app.models.user_model import User
-from app.routers.body_compositio_route import router as user_router
+from app.routers.body_composition_route import router as user_router
 
 
 @pytest_asyncio.fixture

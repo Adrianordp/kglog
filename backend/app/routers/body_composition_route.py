@@ -5,14 +5,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_async_db
 from app.repositories.body_composition_repository import (
-    create_body_composition,
-    delete_body_composition,
-    get_body_composition_by_id,
-    get_body_composition_by_user_id,
-    get_body_compositions,
-    get_user_by_id,
-    update_body_composition,
+    BodyCompositionRepository,
 )
+from app.repositories.user_repository import UserRepository
 from app.schemas.body_composition_schema import (
     BodyCompositionCreate,
     BodyCompositionRead,
@@ -41,7 +36,8 @@ async def create_body_composition_endpoint(
     """
     Create a new body composition with the provided information.
     """
-    return await create_body_composition(db, body_composition)
+    repository = BodyCompositionRepository(db)
+    return await repository.create_body_composition(body_composition)
 
 
 @router.get(
@@ -57,7 +53,8 @@ async def get_body_compositions_endpoint(
     """
     Retrieve a list of all body compositions.
     """
-    return await get_body_compositions(db)
+    repository = BodyCompositionRepository(db)
+    return await repository.get_body_compositions()
 
 
 @router.get(
@@ -78,7 +75,8 @@ async def get_body_composition_by_id_endpoint(
     """
     Retrieve details of a specific body composition by its ID.
     """
-    body_composition = await get_body_composition_by_id(db, id)
+    repository = BodyCompositionRepository(db)
+    body_composition = await repository.get_body_composition_by_id(id)
 
     if not body_composition:
         raise HTTPException(
@@ -106,12 +104,14 @@ async def get_body_compositions_by_user_id_endpoint(
     """
     Retrieve a list of body compositions for a specific user.
     """
-    user = await get_user_by_id(db, id_user)
+    user = await UserRepository(db).get_user_by_id(id_user)
 
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    return await get_body_composition_by_user_id(db, id_user)
+    return await BodyCompositionRepository(db).get_body_composition_by_user_id(
+        id_user
+    )
 
 
 @router.put(
@@ -134,14 +134,18 @@ async def update_body_composition_endpoint(
     """
     Update an existing body composition with the provided information.
     """
-    existing_body_composition = await get_body_composition_by_id(db, id)
+    existing_body_composition = await BodyCompositionRepository(
+        db
+    ).get_body_composition_by_id(id)
 
     if not existing_body_composition:
         raise HTTPException(
             status_code=404, detail="Body composition not found"
         )
 
-    return await update_body_composition(db, id, body_composition)
+    return await BodyCompositionRepository(db).update_body_composition(
+        id, body_composition
+    )
 
 
 @router.delete(
@@ -162,6 +166,6 @@ async def delete_body_composition_endpoint(
     Delete an existing body composition by its ID.
     """
     try:
-        await delete_body_composition(db, id)
+        await BodyCompositionRepository(db).delete_body_composition(id)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

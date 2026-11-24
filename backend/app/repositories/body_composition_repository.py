@@ -265,186 +265,195 @@ async def muscle_percentage_formula(
     return max(min(poortmans_asm_perc, 1.0), 0.0)
 
 
-async def get_body_compositions(db: AsyncSession) -> list[BodyCompositionRead]:
-    """
-    Get all body compositions.
-    """
-    stmt = select(BodyComposition)
-    query = await db.execute(stmt)
-    result = query.scalars().all()
+class BodyCompositionRepository:
+    def __init__(self, session: AsyncSession):
+        self.session = session
 
-    return result
+    async def get_body_compositions(
+        self,
+    ) -> list[BodyCompositionRead]:
+        """
+        Get all body compositions.
+        """
+        stmt = select(BodyComposition)
+        query = await self.session.execute(stmt)
+        result = query.scalars().all()
 
+        return result
 
-async def get_body_composition_by_id(
-    db: AsyncSession, id: int
-) -> BodyCompositionRead:
-    """
-    Get body composition by ID.
-    """
-    stmt = select(BodyComposition).where(BodyComposition.id == id)
-    query = await db.execute(stmt)
-    result = query.scalar_one_or_none()
+    async def get_body_composition_by_id(self, id: int) -> BodyCompositionRead:
+        """
+        Get body composition by ID.
+        """
+        stmt = select(BodyComposition).where(BodyComposition.id == id)
+        query = await self.session.execute(stmt)
+        result = query.scalar_one_or_none()
 
-    return result
+        return result
 
+    async def get_body_composition_by_user_id(
+        self, id_user: int
+    ) -> list[BodyComposition]:
+        """
+        Get body compositions by user ID.
+        """
+        stmt = select(BodyComposition).where(BodyComposition.id_user == id_user)
+        query = await self.session.execute(stmt)
+        result = query.scalars().all()
 
-async def get_body_composition_by_user_id(
-    db: AsyncSession, id_user: int
-) -> list[BodyComposition]:
-    """
-    Get body compositions by user ID.
-    """
-    stmt = select(BodyComposition).where(BodyComposition.id_user == id_user)
-    query = await db.execute(stmt)
-    result = query.scalars().all()
+        return result
 
-    return result
+    async def create_body_composition(
+        self, body_composition: BodyCompositionCreate
+    ) -> BodyComposition:
+        """
+        Create a new body composition.
+        """
+        body_composition.is_bone_estimated = False
+        body_composition.is_fat_estimated = False
+        body_composition.is_muscle_estimated = False
+        body_composition.is_visceral_fat_estimated = False
+        body_composition.is_water_estimated = False
 
-
-async def create_body_composition(
-    db: AsyncSession, body_composition: BodyCompositionCreate
-) -> BodyComposition:
-    """
-    Create a new body composition.
-    """
-    body_composition.is_bone_estimated = False
-    body_composition.is_fat_estimated = False
-    body_composition.is_muscle_estimated = False
-    body_composition.is_visceral_fat_estimated = False
-    body_composition.is_water_estimated = False
-
-    # Collect measurements for estimation if provided
-    if body_composition.id_measurements is not None:
-        measurement_record = await get_body_measurement_by_id(
-            db, body_composition.id_measurements
-        )
-
-        if measurement_record is None:
-            raise ValueError(
-                f"Measurements with ID {body_composition.id_measurements} not found"
+        # Collect measurements for estimation if provided
+        if body_composition.id_measurements is not None:
+            measurement_record = await get_body_measurement_by_id(
+                self.session, body_composition.id_measurements
             )
 
-        # Collect user information for estimation
-        user_record = await get_user_by_id(db, body_composition.id_user)
+            if measurement_record is None:
+                raise ValueError(
+                    f"Measurements with ID {body_composition.id_measurements} "
+                    "not found"
+                )
 
-        age = await calculate_age(
-            user_record.date_of_birth, measurement_record.measure_date
-        )
-
-        if body_composition.visceral_fat is None:
-            body_composition.visceral_fat = await viceral_fat_formula(
-                user_record,
-                measurement_record,
-                age,
+            # Collect user information for estimation
+            user_record = await get_user_by_id(
+                self.session, body_composition.id_user
             )
-            body_composition.is_visceral_fat_estimated = True
 
-        if body_composition.fat_percentage is None:
-            body_composition.fat_percentage = await fat_percentage_formula(
-                user_record, measurement_record
+            age = await calculate_age(
+                user_record.date_of_birth, measurement_record.measure_date
             )
-            body_composition.is_fat_estimated = True
 
-        if body_composition.water_percentage is None:
-            body_composition.water_percentage = await water_percentage_formula(
-                user_record, measurement_record, age, body_composition.weight
-            )
-            body_composition.is_water_estimated = True
-
-        if body_composition.bone_percentage is None:
-            body_composition.bone_percentage = await bone_percentage_formula(
-                user_record,
-                measurement_record,
-                age,
-                body_composition.weight,
-                body_composition.fat_percentage,
-            )
-            body_composition.is_bone_estimated = True
-
-        if body_composition.muscle_percentage is None:
-            body_composition.muscle_percentage = (
-                await muscle_percentage_formula(
+            if body_composition.visceral_fat is None:
+                body_composition.visceral_fat = await viceral_fat_formula(
                     user_record,
                     measurement_record,
                     age,
-                    body_composition.weight,
                 )
+                body_composition.is_visceral_fat_estimated = True
+
+            if body_composition.fat_percentage is None:
+                body_composition.fat_percentage = await fat_percentage_formula(
+                    user_record, measurement_record
+                )
+                body_composition.is_fat_estimated = True
+
+            if body_composition.water_percentage is None:
+                body_composition.water_percentage = (
+                    await water_percentage_formula(
+                        user_record,
+                        measurement_record,
+                        age,
+                        body_composition.weight,
+                    )
+                )
+                body_composition.is_water_estimated = True
+
+            if body_composition.bone_percentage is None:
+                body_composition.bone_percentage = (
+                    await bone_percentage_formula(
+                        user_record,
+                        measurement_record,
+                        age,
+                        body_composition.weight,
+                        body_composition.fat_percentage,
+                    )
+                )
+                body_composition.is_bone_estimated = True
+
+            if body_composition.muscle_percentage is None:
+                body_composition.muscle_percentage = (
+                    await muscle_percentage_formula(
+                        user_record,
+                        measurement_record,
+                        age,
+                        body_composition.weight,
+                    )
+                )
+                body_composition.is_muscle_estimated = True
+
+        if any(
+            [
+                body_composition.fat_percentage is None,
+                body_composition.muscle_percentage is None,
+                body_composition.bone_percentage is None,
+                body_composition.water_percentage is None,
+            ]
+        ):
+            raise ValueError(
+                "Insufficient data to create body composition. Either provide "
+                "measurements for estimation or specify all percentages."
             )
-            body_composition.is_muscle_estimated = True
-
-    if any(
-        [
-            body_composition.fat_percentage is None,
-            body_composition.muscle_percentage is None,
-            body_composition.bone_percentage is None,
-            body_composition.water_percentage is None,
-        ]
-    ):
-        raise ValueError(
-            "Insufficient data to create body composition. "
-            "Either provide measurements for estimation or specify all percentages."
+        kg_data = {}
+        kg_data["fat_kg"] = (
+            body_composition.weight * body_composition.fat_percentage
         )
-    kg_data = {}
-    kg_data["fat_kg"] = (
-        body_composition.weight * body_composition.fat_percentage
-    )
-    kg_data["muscle_kg"] = (
-        body_composition.weight * body_composition.muscle_percentage
-    )
-    kg_data["bone_kg"] = (
-        body_composition.weight * body_composition.bone_percentage
-    )
-    kg_data["water_kg"] = (
-        body_composition.weight * body_composition.water_percentage
-    )
+        kg_data["muscle_kg"] = (
+            body_composition.weight * body_composition.muscle_percentage
+        )
+        kg_data["bone_kg"] = (
+            body_composition.weight * body_composition.bone_percentage
+        )
+        kg_data["water_kg"] = (
+            body_composition.weight * body_composition.water_percentage
+        )
 
-    new_body_composition = BodyComposition(
-        **body_composition.model_dump(),
-        **kg_data,
-    )
+        new_body_composition = BodyComposition(
+            **body_composition.model_dump(),
+            **kg_data,
+        )
 
-    db.add(new_body_composition)
-    await db.commit()
-    await db.refresh(new_body_composition)
+        self.session.add(new_body_composition)
+        await self.session.commit()
+        await self.session.refresh(new_body_composition)
 
-    return new_body_composition
+        return new_body_composition
 
+    async def update_body_composition(
+        self, id: int, body_composition: BodyCompositionUpdate
+    ) -> BodyComposition:
+        """
+        Update an existing body composition.
+        """
+        stmt = select(BodyComposition).where(BodyComposition.id == id)
+        query_result = await self.session.execute(stmt)
+        query_element = query_result.scalar_one_or_none()
 
-async def update_body_composition(
-    db: AsyncSession, id: int, body_composition: BodyCompositionUpdate
-) -> BodyComposition:
-    """
-    Update an existing body composition.
-    """
-    stmt = select(BodyComposition).where(BodyComposition.id == id)
-    query_result = await db.execute(stmt)
-    query_element = query_result.scalar_one_or_none()
+        if query_element is None:
+            raise ValueError(f"Body composition with ID {id} not found")
 
-    if query_element is None:
-        raise ValueError(f"Body composition with ID {id} not found")
+        for key, value in body_composition.model_dump(
+            exclude_unset=True, exclude_none=True
+        ).items():
+            setattr(query_element, key, value)
 
-    for key, value in body_composition.model_dump(
-        exclude_unset=True, exclude_none=True
-    ).items():
-        setattr(query_element, key, value)
+        await self.session.commit()
+        await self.session.refresh(query_element)
 
-    await db.commit()
-    await db.refresh(query_element)
+        return query_element
 
-    return query_element
+    async def delete_body_composition(self, id: int) -> None:
+        """
+        Delete a body composition by ID.
+        """
+        stmt = select(BodyComposition).where(BodyComposition.id == id)
+        query_result = await self.session.execute(stmt)
+        query_element = query_result.scalar_one_or_none()
 
+        if query_element is None:
+            raise ValueError(f"Body composition with ID {id} not found")
 
-async def delete_body_composition(db: AsyncSession, id: int) -> None:
-    """
-    Delete a body composition by ID.
-    """
-    stmt = select(BodyComposition).where(BodyComposition.id == id)
-    query_result = await db.execute(stmt)
-    query_element = query_result.scalar_one_or_none()
-
-    if query_element is None:
-        raise ValueError(f"Body composition with ID {id} not found")
-
-    await db.delete(query_element)
-    await db.commit()
+        await self.session.delete(query_element)
+        await self.session.commit()

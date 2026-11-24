@@ -4,13 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_async_db
-from app.repositories.user_repository import (
-    create_user,
-    delete_user,
-    get_user_by_id,
-    get_users,
-    update_user,
-)
+from app.repositories.user_repository import UserRepository
 from app.schemas.user_schema import UserCreate, UserRead, UserUpdate
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -34,7 +28,7 @@ async def create_user_endpoint(
     """
     Create a new user with the provided information.
     """
-    return await create_user(db, user)
+    return await UserRepository(db).create_user(user)
 
 
 @router.get(
@@ -50,7 +44,7 @@ async def get_users_endpoint(
     """
     Retrieve a list of all users in the system.
     """
-    return await get_users(db)
+    return await UserRepository(db).get_users()
 
 
 @router.get(
@@ -70,7 +64,7 @@ async def get_user_by_id_endpoint(
     """
     Retrieve a user by their unique ID.
     """
-    user = await get_user_by_id(db, id)
+    user = await UserRepository(db).get_user_by_id(id)
 
     if not user:
         raise HTTPException(
@@ -104,7 +98,7 @@ async def update_user_endpoint(
     - **email**: User's email address
     - **password**: User's password (will be hashed before storing)
     """
-    return await update_user(db, id, user)
+    return await UserRepository(db).update_user(id, user)
 
 
 @router.delete(
@@ -124,6 +118,6 @@ async def delete_user_endpoint(
     Delete a user by their unique ID.
     """
     try:
-        await delete_user(db, id)
+        await UserRepository(db).delete_user(id)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
