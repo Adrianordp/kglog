@@ -5,18 +5,15 @@ Repository for managing body measurements in the database.
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.entities.body_measurement import BodyMeasurement
 from app.models.body_measurements_model import BodyMeasurementsModel
-from app.schemas.body_measurements_schema import (
-    BodyMeasurementCreate,
-    BodyMeasurementUpdate,
-)
 
 
 class BodyMeasurementsRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def get_body_measurements(self) -> list[BodyMeasurementsModel]:
+    async def get_body_measurements(self) -> list[BodyMeasurement]:
         """
         Get all body measurements.
         """
@@ -24,11 +21,11 @@ class BodyMeasurementsRepository:
         query = await self.session.execute(stmt)
         result = query.scalars().all()
 
-        return result
+        return [r.to_entity() for r in result]
 
     async def get_body_measurement_by_id(
         self, id: int
-    ) -> BodyMeasurementsModel | None:
+    ) -> BodyMeasurement | None:
         """
         Get a body measurement by ID.
         """
@@ -38,11 +35,11 @@ class BodyMeasurementsRepository:
         query = await self.session.execute(stmt)
         result = query.scalar_one_or_none()
 
-        return result
+        return result.to_entity() if result else None
 
     async def get_body_measurement_by_user_id(
         self, id_user: int
-    ) -> list[BodyMeasurementsModel]:
+    ) -> list[BodyMeasurement] | None:
         """
         Get body measurements by user ID.
         """
@@ -52,26 +49,26 @@ class BodyMeasurementsRepository:
         query = await self.session.execute(stmt)
         result = query.scalars().all()
 
-        return result
+        return [r.to_entity() for r in result] if result else None
 
     async def create_body_measurement(
-        self, body_measurement: BodyMeasurementCreate
-    ) -> BodyMeasurementsModel:
+        self, body_measurement: BodyMeasurement
+    ) -> BodyMeasurement:
         """
         Create a new body measurement.
         """
         new_body_measurement = BodyMeasurementsModel(
-            **body_measurement.model_dump(),
+            **body_measurement.__dict__,
         )
         self.session.add(new_body_measurement)
         await self.session.commit()
         await self.session.refresh(new_body_measurement)
 
-        return new_body_measurement
+        return new_body_measurement.to_entity()
 
     async def update_body_measurement(
-        self, id: int, body_measurement: BodyMeasurementUpdate
-    ) -> BodyMeasurementsModel:
+        self, id: int, body_measurement: BodyMeasurement
+    ) -> BodyMeasurement:
         """
         Update an existing body measurement.
         """
@@ -84,15 +81,17 @@ class BodyMeasurementsRepository:
         if not query_element:
             raise ValueError(f"Body measurement with id {id} not found")
 
-        for key, value in body_measurement.model_dump(
-            exclude_unset=True, exclude_none=True
-        ).items():
+        for key, value in body_measurement.__dict__.items():
+            if key == "id":
+                continue
+            if value is None:
+                continue
             setattr(query_element, key, value)
 
         await self.session.commit()
         await self.session.refresh(query_element)
 
-        return query_element
+        return query_element.to_entity()
 
     async def delete_body_measurement(self, id: int) -> None:
         """
