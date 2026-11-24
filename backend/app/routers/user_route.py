@@ -3,10 +3,16 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.core.dependencies import get_user_service
+from app.core.exceptions import (
+    CannotChangeUserIdException,
+    CannotSetUserIdException,
+    UserNotFoundException,
+)
 from app.core.security import get_password_hash
 from app.entities.user import User
 from app.schemas.user_schema import UserCreate, UserRead, UserUpdate
 from app.services.user_services import UserServices
+from app.services.user_services_dto import UserUpdateDTO
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -37,7 +43,10 @@ async def create_user_endpoint(
         date_of_birth=user.date_of_birth,
         gender=user.gender,
     )
-    created_user = await user_service.create_user(user_entity)
+    try:
+        created_user = await user_service.create_user(user_entity)
+    except CannotSetUserIdException as e:
+        raise HTTPException(status_code=400, detail=f"Error creating user: {e}")
     return UserRead(**created_user.__dict__)
 
 
@@ -116,11 +125,15 @@ async def update_user_endpoint(
         date_of_birth=user.date_of_birth,
         gender=user.gender,
     )
-    if user.password:
-        user_entity.password_hash = get_password_hash(
-            user.password.get_secret_value()
-        )
-    updated_user = await user_service.update_user(id, user_entity)
+    user_update_dto = UserUpdateDTO(user=user_entity, password=user.password)
+
+    try:
+        updated_user = await user_service.update_user(id, user_update_dto)
+    except CannotChangeUserIdException as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except UserNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
     return UserRead(**updated_user.__dict__)
 
 
@@ -142,5 +155,5 @@ async def delete_user_endpoint(
     """
     try:
         await user_service.delete_user(id)
-    except ValueError as e:
+    except UserNotFoundException as e:
         raise HTTPException(status_code=404, detail=str(e))
