@@ -7,6 +7,7 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.entities.body_composition import BodyComposition
 from app.models.body_composition_model import BodyCompositionModel
 from app.models.body_measurements_model import BodyMeasurementsModel
 from app.models.user_model import Gender, UserModel
@@ -14,11 +15,6 @@ from app.repositories.body_measurements_repository import (
     BodyMeasurementsRepository,
 )
 from app.repositories.user_repository import UserRepository
-from app.schemas.body_composition_schema import (
-    BodyCompositionCreate,
-    BodyCompositionRead,
-    BodyCompositionUpdate,
-)
 
 
 async def calculate_age(date_of_birth: date, measure_date: datetime) -> int:
@@ -273,7 +269,7 @@ class BodyCompositionRepository:
 
     async def get_body_compositions(
         self,
-    ) -> list[BodyCompositionRead]:
+    ) -> list[BodyComposition]:
         """
         Get all body compositions.
         """
@@ -281,9 +277,9 @@ class BodyCompositionRepository:
         query = await self.session.execute(stmt)
         result = query.scalars().all()
 
-        return result
+        return [bc.to_entity() for bc in result]
 
-    async def get_body_composition_by_id(self, id: int) -> BodyCompositionRead:
+    async def get_body_composition_by_id(self, id: int) -> BodyComposition:
         """
         Get body composition by ID.
         """
@@ -291,11 +287,11 @@ class BodyCompositionRepository:
         query = await self.session.execute(stmt)
         result = query.scalar_one_or_none()
 
-        return result
+        return result.to_entity() if result else None
 
     async def get_body_composition_by_user_id(
         self, id_user: int
-    ) -> list[BodyCompositionModel]:
+    ) -> list[BodyComposition]:
         """
         Get body compositions by user ID.
         """
@@ -305,11 +301,11 @@ class BodyCompositionRepository:
         query = await self.session.execute(stmt)
         result = query.scalars().all()
 
-        return result
+        return [bc.to_entity() for bc in result]
 
     async def create_body_composition(
-        self, body_composition: BodyCompositionCreate
-    ) -> BodyCompositionModel:
+        self, body_composition: BodyComposition
+    ) -> BodyComposition:
         """
         Create a new body composition.
         """
@@ -423,11 +419,11 @@ class BodyCompositionRepository:
         await self.session.commit()
         await self.session.refresh(new_body_composition)
 
-        return new_body_composition
+        return new_body_composition.to_entity()
 
     async def update_body_composition(
-        self, id: int, body_composition: BodyCompositionUpdate
-    ) -> BodyCompositionModel:
+        self, id: int, body_composition: BodyComposition
+    ) -> BodyComposition:
         """
         Update an existing body composition.
         """
@@ -438,15 +434,17 @@ class BodyCompositionRepository:
         if query_element is None:
             raise ValueError(f"Body composition with ID {id} not found")
 
-        for key, value in body_composition.model_dump(
-            exclude_unset=True, exclude_none=True
-        ).items():
+        for key, value in body_composition.__dict__.items():
+            if key == "id":
+                continue
+            if value is None:
+                continue
             setattr(query_element, key, value)
 
         await self.session.commit()
         await self.session.refresh(query_element)
 
-        return query_element
+        return query_element.to_entity()
 
     async def delete_body_composition(self, id: int) -> None:
         """
