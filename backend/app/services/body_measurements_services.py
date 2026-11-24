@@ -1,5 +1,5 @@
 from app.core.exceptions import (
-    BodyMeasurementNotFoundException,
+    BodyMeasurementsNotFoundException,
     CannotChangeIdException,
     CannotSetIdException,
     UserNotFoundException,
@@ -40,7 +40,7 @@ class BodyMeasurementsServices:
 
     async def delete_body_measurement(self, id: int) -> None:
         if not await self.repository.get_body_measurement_by_id(id):
-            raise BodyMeasurementNotFoundException(
+            raise BodyMeasurementsNotFoundException(
                 f"Body measurement with id {id} does not exist"
             )
         return await self.repository.delete_body_measurement(id)
@@ -73,7 +73,7 @@ class BodyMeasurementsServices:
             id
         )
         if not body_measurement_db:
-            raise BodyMeasurementNotFoundException(
+            raise BodyMeasurementsNotFoundException(
                 f"Body measurement with id {id} does not exist"
             )
         if (

@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.core.dependencies import get_body_measurements_service
 from app.core.exceptions import (
-    BodyMeasurementNotFoundException,
+    BodyMeasurementsNotFoundException,
     CannotChangeIdException,
     CannotSetIdException,
     UserNotFoundException,
@@ -174,7 +174,7 @@ async def update_body_measurement_endpoint(
             await body_measurements_service.update_body_measurement(id, entity)
         )
         return BodyMeasurementRead(**updated_body_measurement.__dict__)
-    except BodyMeasurementNotFoundException as e:
+    except BodyMeasurementsNotFoundException as e:
         raise HTTPException(status_code=404, detail=str(e))
     except CannotChangeIdException as e:
         raise HTTPException(status_code=400, detail=str(e))
@@ -201,5 +201,5 @@ async def delete_body_measurement_endpoint(
     """
     try:
         await body_measurements_service.delete_body_measurement(id)
-    except BodyMeasurementNotFoundException as e:
+    except BodyMeasurementsNotFoundException as e:
         raise HTTPException(status_code=404, detail=str(e))
