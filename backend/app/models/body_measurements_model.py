@@ -34,10 +34,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base
 
 if TYPE_CHECKING:
-    from app.models.user_model import User
+    from app.models.user_model import UserModel
 
 
-class BodyMeasurements(Base):
+class BodyMeasurementsModel(Base):
     __tablename__ = "body_measurements"
 
     id: Mapped[int] = mapped_column(
@@ -67,6 +67,6 @@ class BodyMeasurements(Base):
     trunk: Mapped[float] = mapped_column(Float)
     pelvis: Mapped[float] = mapped_column(Float)
 
-    user: Mapped["User"] = relationship(
-        "User", back_populates="body_measurements"
+    user: Mapped["UserModel"] = relationship(
+        "UserModel", back_populates="body_measurements"
     )

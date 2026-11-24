@@ -6,9 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.models.base import Base
-from app.models.body_composition_model import BodyComposition
-from app.models.body_measurements_model import BodyMeasurements
-from app.models.user_model import Gender, User
+from app.models.body_composition_model import BodyCompositionModel
+from app.models.body_measurements_model import BodyMeasurementsModel
+from app.models.user_model import Gender, UserModel
 
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL", "sqlite+aiosqlite:///:memory:"
@@ -51,8 +51,8 @@ async def async_session(db_engine):
 
 
 @pytest_asyncio.fixture
-async def setup_user(async_session: AsyncSession) -> User:
-    user = User(
+async def setup_user(async_session: AsyncSession) -> UserModel:
+    user = UserModel(
         username="Test User",
         email="testuser@example.com",
         password_hash="hashedpassword",
@@ -67,10 +67,10 @@ async def setup_user(async_session: AsyncSession) -> User:
 
 @pytest_asyncio.fixture
 async def setup_measurements(
-    async_session: AsyncSession, setup_user: User
-) -> tuple[User, BodyMeasurements]:
+    async_session: AsyncSession, setup_user: UserModel
+) -> tuple[UserModel, BodyMeasurementsModel]:
     user = setup_user
-    measurements = BodyMeasurements(
+    measurements = BodyMeasurementsModel(
         id_user=user.id,
         measure_date=date(2023, 1, 1),
         height=175.0,
@@ -99,10 +99,10 @@ async def setup_measurements(
 
 @pytest_asyncio.fixture
 async def setup_composition(
-    async_session: AsyncSession, setup_user: User
-) -> tuple[User, BodyComposition]:
+    async_session: AsyncSession, setup_user: UserModel
+) -> tuple[UserModel, BodyCompositionModel]:
     user = setup_user
-    composition = BodyComposition(
+    composition = BodyCompositionModel(
         id_user=user.id,
         measure_date=date(2023, 1, 1),
         weight=100.0,

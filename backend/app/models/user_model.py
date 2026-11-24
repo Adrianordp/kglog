@@ -19,11 +19,11 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.entities.user import Gender
 from app.models.base import Base
-from app.models.body_composition_model import BodyComposition
-from app.models.body_measurements_model import BodyMeasurements
+from app.models.body_composition_model import BodyCompositionModel
+from app.models.body_measurements_model import BodyMeasurementsModel
 
 
-class User(Base):
+class UserModel(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(
@@ -46,9 +46,13 @@ class User(Base):
         onupdate=lambda: datetime.now(UTC),
     )
 
-    body_compositions: Mapped[list["BodyComposition"]] = relationship(
-        "BodyComposition", back_populates="user", cascade="all, delete-orphan"
+    body_compositions: Mapped[list["BodyCompositionModel"]] = relationship(
+        "BodyCompositionModel",
+        back_populates="user",
+        cascade="all, delete-orphan",
     )
-    body_measurements: Mapped[list["BodyMeasurements"]] = relationship(
-        "BodyMeasurements", back_populates="user", cascade="all, delete-orphan"
+    body_measurements: Mapped[list["BodyMeasurementsModel"]] = relationship(
+        "BodyMeasurementsModel",
+        back_populates="user",
+        cascade="all, delete-orphan",
     )

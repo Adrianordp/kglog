@@ -1,6 +1,6 @@
 from datetime import UTC, date, datetime
 
-from app.models.user_model import Gender, User
+from app.models.user_model import Gender, UserModel
 
 
 def test_user_model():
@@ -15,7 +15,7 @@ def test_user_model():
         "updated_at": datetime(2024, 1, 1, 0, 0, 0, tzinfo=UTC),
     }
 
-    user = User(**data)
+    user = UserModel(**data)
 
     assert user.id == data["id"]
     assert user.username == data["username"]

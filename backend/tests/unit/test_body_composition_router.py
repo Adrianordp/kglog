@@ -4,9 +4,9 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from app.core.database import AsyncGenerator, AsyncSession, get_async_db
-from app.models.body_composition_model import BodyComposition
-from app.models.body_measurements_model import BodyMeasurements
-from app.models.user_model import User
+from app.models.body_composition_model import BodyCompositionModel
+from app.models.body_measurements_model import BodyMeasurementsModel
+from app.models.user_model import UserModel
 from app.routers.body_composition_route import router as user_router
 
 
@@ -34,7 +34,8 @@ async def async_client(
 
 @pytest.mark.asyncio
 async def test_create_body_composition_endpoint_with_measurements(
-    async_client: AsyncClient, setup_measurements: tuple[User, BodyMeasurements]
+    async_client: AsyncClient,
+    setup_measurements: tuple[UserModel, BodyMeasurementsModel],
 ):
     user, measurements = setup_measurements
     body_composition_data = {
@@ -68,7 +69,7 @@ async def test_create_body_composition_endpoint_with_measurements(
 
 @pytest.mark.asyncio
 async def test_create_body_composition_endpoint_without_measurements(
-    async_client: AsyncClient, setup_user: User
+    async_client: AsyncClient, setup_user: UserModel
 ):
     user = setup_user
     body_composition_data = {
@@ -120,7 +121,7 @@ async def test_create_body_composition_endpoint_without_measurements(
 @pytest.mark.asyncio
 async def test_get_body_composition_endpoint(
     async_client: AsyncClient,
-    setup_composition: tuple[User, BodyComposition],
+    setup_composition: tuple[UserModel, BodyCompositionModel],
 ):
     user, body_composition = setup_composition
     response = await async_client.get(
@@ -135,7 +136,7 @@ async def test_get_body_composition_endpoint(
 @pytest.mark.asyncio
 async def test_get_body_compositions_by_id_endpoint(
     async_client: AsyncClient,
-    setup_composition: tuple[User, BodyComposition],
+    setup_composition: tuple[UserModel, BodyCompositionModel],
 ):
     user, body_composition = setup_composition
     response = await async_client.get(
@@ -150,7 +151,7 @@ async def test_get_body_compositions_by_id_endpoint(
 @pytest.mark.asyncio
 async def test_get_body_compositions_by_user_id_endpoint(
     async_client: AsyncClient,
-    setup_composition: tuple[User, BodyComposition],
+    setup_composition: tuple[UserModel, BodyCompositionModel],
 ):
     user, body_composition = setup_composition
     response = await async_client.get(f"/body_composition/user/{user.id}")
@@ -165,7 +166,7 @@ async def test_get_body_compositions_by_user_id_endpoint(
 @pytest.mark.asyncio
 async def test_update_body_composition_endpoint(
     async_client: AsyncClient,
-    setup_composition: tuple[User, BodyComposition],
+    setup_composition: tuple[UserModel, BodyCompositionModel],
 ):
     _, body_composition = setup_composition
     updated_body_composition_data = {
@@ -183,7 +184,7 @@ async def test_update_body_composition_endpoint(
 @pytest.mark.asyncio
 async def test_delete_body_composition_endpoint(
     async_client: AsyncClient,
-    setup_composition: tuple[User, BodyComposition],
+    setup_composition: tuple[UserModel, BodyCompositionModel],
 ):
     _, body_composition = setup_composition
     response = await async_client.delete(

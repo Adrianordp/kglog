@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import get_password_hash
-from app.models.user_model import User
+from app.models.user_model import UserModel
 from app.schemas.user_schema import UserCreate, UserUpdate
 
 
@@ -14,27 +14,27 @@ class UserRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def get_users(self) -> list[User]:
+    async def get_users(self) -> list[UserModel]:
         """
         Get all users.
         """
-        stmt = select(User)
+        stmt = select(UserModel)
         query = await self.session.execute(stmt)
         result = query.scalars().all()
 
         return result
 
-    async def get_user_by_id(self, id: int) -> User | None:
+    async def get_user_by_id(self, id: int) -> UserModel | None:
         """
         Get a user by ID.
         """
-        stmt = select(User).where(User.id == id)
+        stmt = select(UserModel).where(UserModel.id == id)
         query = await self.session.execute(stmt)
         result = query.scalar_one_or_none()
 
         return result
 
-    async def create_user(self, user: UserCreate) -> User:
+    async def create_user(self, user: UserCreate) -> UserModel:
         """
         Create a new user.
         """
@@ -42,18 +42,18 @@ class UserRepository:
         user_data["password_hash"] = get_password_hash(
             user.password.get_secret_value()
         )
-        new_user = User(**user_data)
+        new_user = UserModel(**user_data)
         self.session.add(new_user)
         await self.session.commit()
         await self.session.refresh(new_user)
 
         return new_user
 
-    async def update_user(self, id: int, user: UserUpdate) -> User:
+    async def update_user(self, id: int, user: UserUpdate) -> UserModel:
         """
         Update an existing user.
         """
-        stmt = select(User).where(User.id == id)
+        stmt = select(UserModel).where(UserModel.id == id)
         query = await self.session.execute(stmt)
         query_element = query.scalar_one_or_none()
 
@@ -79,7 +79,7 @@ class UserRepository:
         """
         Delete a user by ID.
         """
-        stmt = select(User).where(User.id == id)
+        stmt = select(UserModel).where(UserModel.id == id)
         query = await self.session.execute(stmt)
         query_element = query.scalar_one_or_none()
 

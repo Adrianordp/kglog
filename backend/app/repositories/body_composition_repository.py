@@ -7,9 +7,9 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.body_composition_model import BodyComposition
-from app.models.body_measurements_model import BodyMeasurements
-from app.models.user_model import Gender, User
+from app.models.body_composition_model import BodyCompositionModel
+from app.models.body_measurements_model import BodyMeasurementsModel
+from app.models.user_model import Gender, UserModel
 from app.repositories.body_measurements_repository import (
     BodyMeasurementsRepository,
 )
@@ -43,7 +43,7 @@ async def calculate_age(date_of_birth: date, measure_date: datetime) -> int:
 
 
 async def viceral_fat_formula(
-    user: User, msmnt: BodyMeasurements, age: int
+    user: UserModel, msmnt: BodyMeasurementsModel, age: int
 ) -> float:
     """
     Calculate visceral fat area (VFA).
@@ -81,7 +81,9 @@ async def viceral_fat_formula(
     return max(vfa_liu, 0)
 
 
-async def fat_percentage_formula(user: User, msmnt: BodyMeasurements) -> float:
+async def fat_percentage_formula(
+    user: UserModel, msmnt: BodyMeasurementsModel
+) -> float:
     """
     Calculate fat percentage based on weight and other measurements.
 
@@ -119,7 +121,7 @@ async def fat_percentage_formula(user: User, msmnt: BodyMeasurements) -> float:
 
 
 async def water_percentage_formula(
-    user: User, msmnt: BodyMeasurements, age: int, weight: float
+    user: UserModel, msmnt: BodyMeasurementsModel, age: int, weight: float
 ) -> float:
     """
     Calculate water percentage based on Watson formula.
@@ -161,8 +163,8 @@ async def water_percentage_formula(
 
 
 async def bone_percentage_formula(
-    user: User,
-    msmnt: BodyMeasurements,
+    user: UserModel,
+    msmnt: BodyMeasurementsModel,
     age: int,
     weight: float,
     body_fat_percentage: float = 0.15,
@@ -219,7 +221,7 @@ async def bone_percentage_formula(
 
 
 async def muscle_percentage_formula(
-    user: User, msmnt: BodyMeasurements, age: int, weight: float
+    user: UserModel, msmnt: BodyMeasurementsModel, age: int, weight: float
 ) -> float:
     """
     Calculate appendicular skeletal muscle mass percentage.
@@ -275,7 +277,7 @@ class BodyCompositionRepository:
         """
         Get all body compositions.
         """
-        stmt = select(BodyComposition)
+        stmt = select(BodyCompositionModel)
         query = await self.session.execute(stmt)
         result = query.scalars().all()
 
@@ -285,7 +287,7 @@ class BodyCompositionRepository:
         """
         Get body composition by ID.
         """
-        stmt = select(BodyComposition).where(BodyComposition.id == id)
+        stmt = select(BodyCompositionModel).where(BodyCompositionModel.id == id)
         query = await self.session.execute(stmt)
         result = query.scalar_one_or_none()
 
@@ -293,11 +295,13 @@ class BodyCompositionRepository:
 
     async def get_body_composition_by_user_id(
         self, id_user: int
-    ) -> list[BodyComposition]:
+    ) -> list[BodyCompositionModel]:
         """
         Get body compositions by user ID.
         """
-        stmt = select(BodyComposition).where(BodyComposition.id_user == id_user)
+        stmt = select(BodyCompositionModel).where(
+            BodyCompositionModel.id_user == id_user
+        )
         query = await self.session.execute(stmt)
         result = query.scalars().all()
 
@@ -305,7 +309,7 @@ class BodyCompositionRepository:
 
     async def create_body_composition(
         self, body_composition: BodyCompositionCreate
-    ) -> BodyComposition:
+    ) -> BodyCompositionModel:
         """
         Create a new body composition.
         """
@@ -410,7 +414,7 @@ class BodyCompositionRepository:
             body_composition.weight * body_composition.water_percentage
         )
 
-        new_body_composition = BodyComposition(
+        new_body_composition = BodyCompositionModel(
             **body_composition.model_dump(),
             **kg_data,
         )
@@ -423,11 +427,11 @@ class BodyCompositionRepository:
 
     async def update_body_composition(
         self, id: int, body_composition: BodyCompositionUpdate
-    ) -> BodyComposition:
+    ) -> BodyCompositionModel:
         """
         Update an existing body composition.
         """
-        stmt = select(BodyComposition).where(BodyComposition.id == id)
+        stmt = select(BodyCompositionModel).where(BodyCompositionModel.id == id)
         query_result = await self.session.execute(stmt)
         query_element = query_result.scalar_one_or_none()
 
@@ -448,7 +452,7 @@ class BodyCompositionRepository:
         """
         Delete a body composition by ID.
         """
-        stmt = select(BodyComposition).where(BodyComposition.id == id)
+        stmt = select(BodyCompositionModel).where(BodyCompositionModel.id == id)
         query_result = await self.session.execute(stmt)
         query_element = query_result.scalar_one_or_none()
 

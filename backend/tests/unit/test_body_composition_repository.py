@@ -4,8 +4,8 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.body_measurements_model import BodyMeasurements
-from app.models.user_model import Gender, User
+from app.models.body_measurements_model import BodyMeasurementsModel
+from app.models.user_model import Gender, UserModel
 from app.repositories.body_composition_repository import (
     BodyCompositionRepository,
 )
@@ -18,9 +18,9 @@ from app.schemas.body_composition_schema import (
 @pytest_asyncio.fixture
 async def setup_user_and_measurements(
     async_session: AsyncSession,
-) -> tuple[User, BodyMeasurements]:
+) -> tuple[UserModel, BodyMeasurementsModel]:
     # Create a user
-    user = User(
+    user = UserModel(
         username="testuser",
         email="test@example.com",
         password_hash="hashedpassword",
@@ -32,7 +32,7 @@ async def setup_user_and_measurements(
     await async_session.refresh(user)
 
     # Create measurements
-    measurements = BodyMeasurements(
+    measurements = BodyMeasurementsModel(
         id_user=user.id,
         measure_date=datetime(2024, 1, 1, tzinfo=UTC),
         height=180,

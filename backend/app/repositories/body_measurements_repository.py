@@ -5,7 +5,7 @@ Repository for managing body measurements in the database.
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.body_measurements_model import BodyMeasurements
+from app.models.body_measurements_model import BodyMeasurementsModel
 from app.schemas.body_measurements_schema import (
     BodyMeasurementCreate,
     BodyMeasurementUpdate,
@@ -16,11 +16,11 @@ class BodyMeasurementsRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def get_body_measurements(self) -> list[BodyMeasurements]:
+    async def get_body_measurements(self) -> list[BodyMeasurementsModel]:
         """
         Get all body measurements.
         """
-        stmt = select(BodyMeasurements)
+        stmt = select(BodyMeasurementsModel)
         query = await self.session.execute(stmt)
         result = query.scalars().all()
 
@@ -28,11 +28,13 @@ class BodyMeasurementsRepository:
 
     async def get_body_measurement_by_id(
         self, id: int
-    ) -> BodyMeasurements | None:
+    ) -> BodyMeasurementsModel | None:
         """
         Get a body measurement by ID.
         """
-        stmt = select(BodyMeasurements).where(BodyMeasurements.id == id)
+        stmt = select(BodyMeasurementsModel).where(
+            BodyMeasurementsModel.id == id
+        )
         query = await self.session.execute(stmt)
         result = query.scalar_one_or_none()
 
@@ -40,12 +42,12 @@ class BodyMeasurementsRepository:
 
     async def get_body_measurement_by_user_id(
         self, id_user: int
-    ) -> list[BodyMeasurements]:
+    ) -> list[BodyMeasurementsModel]:
         """
         Get body measurements by user ID.
         """
-        stmt = select(BodyMeasurements).where(
-            BodyMeasurements.id_user == id_user
+        stmt = select(BodyMeasurementsModel).where(
+            BodyMeasurementsModel.id_user == id_user
         )
         query = await self.session.execute(stmt)
         result = query.scalars().all()
@@ -54,11 +56,11 @@ class BodyMeasurementsRepository:
 
     async def create_body_measurement(
         self, body_measurement: BodyMeasurementCreate
-    ) -> BodyMeasurements:
+    ) -> BodyMeasurementsModel:
         """
         Create a new body measurement.
         """
-        new_body_measurement = BodyMeasurements(
+        new_body_measurement = BodyMeasurementsModel(
             **body_measurement.model_dump(),
         )
         self.session.add(new_body_measurement)
@@ -69,11 +71,13 @@ class BodyMeasurementsRepository:
 
     async def update_body_measurement(
         self, id: int, body_measurement: BodyMeasurementUpdate
-    ) -> BodyMeasurements:
+    ) -> BodyMeasurementsModel:
         """
         Update an existing body measurement.
         """
-        stmt = select(BodyMeasurements).where(BodyMeasurements.id == id)
+        stmt = select(BodyMeasurementsModel).where(
+            BodyMeasurementsModel.id == id
+        )
         query_result = await self.session.execute(stmt)
         query_element = query_result.scalar_one_or_none()
 
@@ -94,7 +98,9 @@ class BodyMeasurementsRepository:
         """
         Delete a body measurement by ID.
         """
-        stmt = select(BodyMeasurements).where(BodyMeasurements.id == id)
+        stmt = select(BodyMeasurementsModel).where(
+            BodyMeasurementsModel.id == id
+        )
         query_result = await self.session.execute(stmt)
         query_element = query_result.scalar_one_or_none()
 

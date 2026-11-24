@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from app.models.body_measurements_model import BodyMeasurements
+from app.models.body_measurements_model import BodyMeasurementsModel
 
 
 def test_body_measurement_model():
@@ -24,7 +24,7 @@ def test_body_measurement_model():
         "right_calf": 35.0,
     }
 
-    body_measurement = BodyMeasurements(**data)
+    body_measurement = BodyMeasurementsModel(**data)
 
     assert body_measurement.id == data["id"]
     assert body_measurement.id_user == data["id_user"]

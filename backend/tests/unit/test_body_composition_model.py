@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from app.models.body_composition_model import BodyComposition
+from app.models.body_composition_model import BodyCompositionModel
 
 
 def test_body_composition_model():
@@ -25,7 +25,7 @@ def test_body_composition_model():
         "is_visceral_fat_estimated": True,
     }
 
-    body_composition = BodyComposition(**data)
+    body_composition = BodyCompositionModel(**data)
 
     assert body_composition.id == data["id"]
     assert body_composition.id_user == data["id_user"]

@@ -4,8 +4,8 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from app.core.database import AsyncGenerator, AsyncSession, get_async_db
-from app.models.body_measurements_model import BodyMeasurements
-from app.models.user_model import User
+from app.models.body_measurements_model import BodyMeasurementsModel
+from app.models.user_model import UserModel
 from app.routers.body_measurements_route import router as user_router
 
 
@@ -33,7 +33,7 @@ async def async_client(
 
 @pytest.mark.asyncio
 async def test_create_body_measurements_endpoint(
-    async_client: AsyncClient, setup_user: User
+    async_client: AsyncClient, setup_user: UserModel
 ):
     user = setup_user
     body_measurements_data = {
@@ -94,7 +94,8 @@ async def test_create_body_measurements_endpoint(
 
 @pytest.mark.asyncio
 async def test_get_body_measurements_endpoint(
-    async_client: AsyncClient, setup_measurements: tuple[User, BodyMeasurements]
+    async_client: AsyncClient,
+    setup_measurements: tuple[UserModel, BodyMeasurementsModel],
 ):
     user, measurements = setup_measurements
     response = await async_client.get("/body_measurements/")
@@ -108,7 +109,8 @@ async def test_get_body_measurements_endpoint(
 
 @pytest.mark.asyncio
 async def test_get_body_measurements_by_id_endpoint(
-    async_client: AsyncClient, setup_measurements: tuple[User, BodyMeasurements]
+    async_client: AsyncClient,
+    setup_measurements: tuple[UserModel, BodyMeasurementsModel],
 ):
     user, measurements = setup_measurements
     measurement_id = measurements.id
@@ -121,7 +123,8 @@ async def test_get_body_measurements_by_id_endpoint(
 
 @pytest.mark.asyncio
 async def test_get_body_measurements_by_user_id_endpoint(
-    async_client: AsyncClient, setup_measurements: tuple[User, BodyMeasurements]
+    async_client: AsyncClient,
+    setup_measurements: tuple[UserModel, BodyMeasurementsModel],
 ):
     user, measurements = setup_measurements
     user_id = user.id
@@ -136,7 +139,8 @@ async def test_get_body_measurements_by_user_id_endpoint(
 
 @pytest.mark.asyncio
 async def test_delete_body_measurements_endpoint(
-    async_client: AsyncClient, setup_measurements: tuple[User, BodyMeasurements]
+    async_client: AsyncClient,
+    setup_measurements: tuple[UserModel, BodyMeasurementsModel],
 ):
     _, measurements = setup_measurements
     measurement_id = measurements.id

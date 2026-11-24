@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from app.core.database import AsyncGenerator, AsyncSession, get_async_db
-from app.models.user_model import User
+from app.models.user_model import UserModel
 from app.routers.user_route import router as user_router
 
 
@@ -53,7 +53,9 @@ async def test_create_user_endpoint(async_client: AsyncClient):
 
 
 @pytest.mark.asyncio
-async def test_get_users_endpoint(async_client: AsyncClient, setup_user: User):
+async def test_get_users_endpoint(
+    async_client: AsyncClient, setup_user: UserModel
+):
     user = setup_user
     response = await async_client.get("/users/")
     assert response.status_code == 200
@@ -65,7 +67,7 @@ async def test_get_users_endpoint(async_client: AsyncClient, setup_user: User):
 
 @pytest.mark.asyncio
 async def test_get_user_by_id_endpoint(
-    async_client: AsyncClient, setup_user: User
+    async_client: AsyncClient, setup_user: UserModel
 ):
     user = setup_user
     response = await async_client.get(f"/users/{user.id}")
@@ -76,7 +78,7 @@ async def test_get_user_by_id_endpoint(
 
 @pytest.mark.asyncio
 async def test_update_user_endpoint(
-    async_client: AsyncClient, setup_user: User
+    async_client: AsyncClient, setup_user: UserModel
 ):
     user = setup_user
     update_data = {
@@ -94,7 +96,7 @@ async def test_update_user_endpoint(
 
 @pytest.mark.asyncio
 async def test_delete_user_endpoint(
-    async_client: AsyncClient, setup_user: User
+    async_client: AsyncClient, setup_user: UserModel
 ):
     user = setup_user
     response = await async_client.delete(f"/users/{user.id}")

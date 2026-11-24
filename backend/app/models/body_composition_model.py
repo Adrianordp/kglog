@@ -26,10 +26,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base
 
 if TYPE_CHECKING:
-    from app.models.user_model import User
+    from app.models.user_model import UserModel
 
 
-class BodyComposition(Base):
+class BodyCompositionModel(Base):
     __tablename__ = "body_compositions"
 
     id: Mapped[int] = mapped_column(
@@ -61,6 +61,6 @@ class BodyComposition(Base):
     is_water_estimated: Mapped[bool] = mapped_column(default=True)
     is_visceral_fat_estimated: Mapped[bool] = mapped_column(default=True)
 
-    user: Mapped["User"] = relationship(
-        "User", back_populates="body_compositions"
+    user: Mapped["UserModel"] = relationship(
+        "UserModel", back_populates="body_compositions"
     )
