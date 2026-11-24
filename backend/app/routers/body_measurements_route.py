@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_async_db
-from app.entities.body_measurement import BodyMeasurement
+from app.entities.body_measurements import BodyMeasurements
 from app.repositories.body_measurements_repository import (
     BodyMeasurementsRepository,
 )
@@ -36,7 +36,7 @@ async def create_body_measurement_endpoint(
     """
     Create a new body measurement with the provided information.
     """
-    entity = BodyMeasurement(**body_measurement.__dict__)
+    entity = BodyMeasurements(**body_measurement.__dict__)
     measurement = await BodyMeasurementsRepository(db).create_body_measurement(
         entity
     )
@@ -142,7 +142,7 @@ async def update_body_measurement_endpoint(
     """
     Update the details of an existing body measurement by its unique ID.
     """
-    entity = BodyMeasurement(**body_measurement.__dict__)
+    entity = BodyMeasurements(**body_measurement.__dict__)
     try:
         updated_body_measurement = await BodyMeasurementsRepository(
             db

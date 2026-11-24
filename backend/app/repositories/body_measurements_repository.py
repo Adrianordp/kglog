@@ -5,7 +5,7 @@ Repository for managing body measurements in the database.
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.entities.body_measurement import BodyMeasurement
+from app.entities.body_measurements import BodyMeasurements
 from app.models.body_measurements_model import BodyMeasurementsModel
 
 
@@ -13,7 +13,7 @@ class BodyMeasurementsRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def get_body_measurements(self) -> list[BodyMeasurement]:
+    async def get_body_measurements(self) -> list[BodyMeasurements]:
         """
         Get all body measurements.
         """
@@ -25,7 +25,7 @@ class BodyMeasurementsRepository:
 
     async def get_body_measurement_by_id(
         self, id: int
-    ) -> BodyMeasurement | None:
+    ) -> BodyMeasurements | None:
         """
         Get a body measurement by ID.
         """
@@ -39,7 +39,7 @@ class BodyMeasurementsRepository:
 
     async def get_body_measurement_by_user_id(
         self, id_user: int
-    ) -> list[BodyMeasurement] | None:
+    ) -> list[BodyMeasurements] | None:
         """
         Get body measurements by user ID.
         """
@@ -52,8 +52,8 @@ class BodyMeasurementsRepository:
         return [r.to_entity() for r in result] if result else None
 
     async def create_body_measurement(
-        self, body_measurement: BodyMeasurement
-    ) -> BodyMeasurement:
+        self, body_measurement: BodyMeasurements
+    ) -> BodyMeasurements:
         """
         Create a new body measurement.
         """
@@ -67,8 +67,8 @@ class BodyMeasurementsRepository:
         return new_body_measurement.to_entity()
 
     async def update_body_measurement(
-        self, id: int, body_measurement: BodyMeasurement
-    ) -> BodyMeasurement:
+        self, id: int, body_measurement: BodyMeasurements
+    ) -> BodyMeasurements:
         """
         Update an existing body measurement.
         """

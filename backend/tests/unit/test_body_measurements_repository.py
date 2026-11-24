@@ -3,7 +3,7 @@ from datetime import datetime
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.entities.body_measurement import BodyMeasurement
+from app.entities.body_measurements import BodyMeasurements
 from app.repositories.body_measurements_repository import (
     BodyMeasurementsRepository,
 )
@@ -11,7 +11,7 @@ from app.repositories.body_measurements_repository import (
 
 @pytest.mark.asyncio
 async def test_repo_create_measurements(async_session: AsyncSession):
-    create_data = BodyMeasurement(
+    create_data = BodyMeasurements(
         id_user=1,
         measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         height=180.0,
@@ -43,7 +43,7 @@ async def test_repo_create_measurements(async_session: AsyncSession):
 
 @pytest.mark.asyncio
 async def test_repo_get_all_measurements(async_session: AsyncSession):
-    create_data = BodyMeasurement(
+    create_data = BodyMeasurements(
         id_user=1,
         measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         height=180.0,
@@ -74,7 +74,7 @@ async def test_repo_get_all_measurements(async_session: AsyncSession):
 
 @pytest.mark.asyncio
 async def test_repo_get_measurements_by_user_id(async_session: AsyncSession):
-    create_data = BodyMeasurement(
+    create_data = BodyMeasurements(
         id_user=1,
         measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         height=180.0,
@@ -109,7 +109,7 @@ async def test_repo_get_measurements_by_user_id(async_session: AsyncSession):
 
 @pytest.mark.asyncio
 async def test_repo_get_measurement_by_id(async_session: AsyncSession):
-    create_data = BodyMeasurement(
+    create_data = BodyMeasurements(
         id_user=1,
         measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         height=180.0,
@@ -148,7 +148,7 @@ async def test_repo_get_measurement_by_id(async_session: AsyncSession):
 
 @pytest.mark.asyncio
 async def test_repo_update_measurement(async_session: AsyncSession):
-    create_data = BodyMeasurement(
+    create_data = BodyMeasurements(
         id_user=1,
         measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         height=180.0,
@@ -174,7 +174,7 @@ async def test_repo_update_measurement(async_session: AsyncSession):
         create_data
     )
     assert created_measurement.id is not None
-    update_data = BodyMeasurement(height=185.0)
+    update_data = BodyMeasurements(height=185.0)
 
     updated_measurement = await measurements_repo.update_body_measurement(
         id=created_measurement.id, body_measurement=update_data
@@ -185,7 +185,7 @@ async def test_repo_update_measurement(async_session: AsyncSession):
 
 @pytest.mark.asyncio
 async def test_repo_delete_measurement(async_session: AsyncSession):
-    create_data = BodyMeasurement(
+    create_data = BodyMeasurements(
         id_user=1,
         measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         height=180.0,

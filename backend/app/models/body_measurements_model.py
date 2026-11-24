@@ -31,7 +31,7 @@ from typing import TYPE_CHECKING
 from sqlalchemy import DateTime, Float, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.entities.body_measurement import BodyMeasurement
+from app.entities.body_measurements import BodyMeasurements
 from app.models.base import Base
 
 if TYPE_CHECKING:
@@ -72,8 +72,8 @@ class BodyMeasurementsModel(Base):
         "UserModel", back_populates="body_measurements"
     )
 
-    def to_entity(self) -> BodyMeasurement:
-        return BodyMeasurement(
+    def to_entity(self) -> BodyMeasurements:
+        return BodyMeasurements(
             id=self.id,
             id_user=self.id_user,
             measure_date=self.measure_date,
@@ -97,7 +97,7 @@ class BodyMeasurementsModel(Base):
         )
 
     @classmethod
-    def from_entity(cls, entity: BodyMeasurement) -> "BodyMeasurementsModel":
+    def from_entity(cls, entity: BodyMeasurements) -> "BodyMeasurementsModel":
         return cls(
             id=entity.id,
             id_user=entity.id_user,

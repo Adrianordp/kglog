@@ -3,7 +3,7 @@ from datetime import datetime
 
 
 @dataclass
-class BodyMeasurement:
+class BodyMeasurements:
     id: int | None = None
     id_user: int | None = None
 

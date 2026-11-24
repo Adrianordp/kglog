@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.entities.body_composition import BodyComposition
-from app.entities.body_measurement import BodyMeasurement
+from app.entities.body_measurements import BodyMeasurements
 from app.entities.user import Gender, User
 from app.models.body_composition_model import BodyCompositionModel
 from app.repositories.body_measurements_repository import (
@@ -39,7 +39,7 @@ async def calculate_age(date_of_birth: date, measure_date: datetime) -> int:
 
 
 async def viceral_fat_formula(
-    user: User, msmnt: BodyMeasurement, age: int
+    user: User, msmnt: BodyMeasurements, age: int
 ) -> float:
     """
     Calculate visceral fat area (VFA).
@@ -81,7 +81,7 @@ async def viceral_fat_formula(
     return max(vfa_liu, 0)
 
 
-async def fat_percentage_formula(user: User, msmnt: BodyMeasurement) -> float:
+async def fat_percentage_formula(user: User, msmnt: BodyMeasurements) -> float:
     """
     Calculate fat percentage based on weight and other measurements.
 
@@ -122,7 +122,7 @@ async def fat_percentage_formula(user: User, msmnt: BodyMeasurement) -> float:
 
 
 async def water_percentage_formula(
-    user: User, msmnt: BodyMeasurement, age: int, weight: float
+    user: User, msmnt: BodyMeasurements, age: int, weight: float
 ) -> float:
     """
     Calculate water percentage based on Watson formula.
@@ -169,7 +169,7 @@ async def water_percentage_formula(
 
 async def bone_percentage_formula(
     user: User,
-    msmnt: BodyMeasurement,
+    msmnt: BodyMeasurements,
     age: int,
     weight: float,
     body_fat_percentage: float = 0.15,
@@ -239,7 +239,7 @@ async def bone_percentage_formula(
 
 
 async def muscle_percentage_formula(
-    user: User, msmnt: BodyMeasurement, age: int, weight: float
+    user: User, msmnt: BodyMeasurements, age: int, weight: float
 ) -> float:
     """
     Calculate appendicular skeletal muscle mass percentage.
