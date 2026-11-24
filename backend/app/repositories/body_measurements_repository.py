@@ -2,7 +2,7 @@
 Repository for managing body measurements in the database.
 """
 
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.entities.body_measurements import BodyMeasurements
@@ -72,39 +72,32 @@ class BodyMeasurementsRepository:
         """
         Update an existing body measurement.
         """
-        stmt = select(BodyMeasurementsModel).where(
-            BodyMeasurementsModel.id == id
+        stmt = (
+            update(BodyMeasurementsModel)
+            .where(BodyMeasurementsModel.id == id)
+            .values(
+                **{
+                    k: v
+                    for k, v in body_measurement.__dict__.items()
+                    if k != "id" and v is not None
+                }
+            )
+            .returning(BodyMeasurementsModel)
         )
-        query_result = await self.session.execute(stmt)
-        query_element = query_result.scalar_one_or_none()
-
-        if not query_element:
+        query = await self.session.execute(stmt)
+        result = query.scalar_one_or_none()
+        if not result:
             raise ValueError(f"Body measurement with id {id} not found")
-
-        for key, value in body_measurement.__dict__.items():
-            if key == "id":
-                continue
-            if value is None:
-                continue
-            setattr(query_element, key, value)
-
         await self.session.commit()
-        await self.session.refresh(query_element)
 
-        return query_element.to_entity()
+        return result.to_entity()
 
     async def delete_body_measurement(self, id: int) -> None:
         """
         Delete a body measurement by ID.
         """
-        stmt = select(BodyMeasurementsModel).where(
+        stmt = delete(BodyMeasurementsModel).where(
             BodyMeasurementsModel.id == id
         )
-        query_result = await self.session.execute(stmt)
-        query_element = query_result.scalar_one_or_none()
-
-        if not query_element:
-            raise ValueError(f"Body measurement with id {id} not found")
-
-        await self.session.delete(query_element)
+        await self.session.execute(stmt)
         await self.session.commit()

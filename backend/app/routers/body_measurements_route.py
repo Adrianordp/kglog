@@ -1,18 +1,21 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_async_db
-from app.entities.body_measurements import BodyMeasurements
-from app.repositories.body_measurements_repository import (
-    BodyMeasurementsRepository,
+from app.core.dependencies import get_body_measurements_service
+from app.core.exceptions import (
+    BodyMeasurementNotFoundException,
+    CannotChangeIdException,
+    CannotSetIdException,
+    UserNotFoundException,
 )
+from app.entities.body_measurements import BodyMeasurements
 from app.schemas.body_measurements_schema import (
     BodyMeasurementCreate,
     BodyMeasurementRead,
     BodyMeasurementUpdate,
 )
+from app.services.body_measurements_services import BodyMeasurementsServices
 
 router = APIRouter(prefix="/body_measurements", tags=["body_measurements"])
 
@@ -30,16 +33,23 @@ router = APIRouter(prefix="/body_measurements", tags=["body_measurements"])
     },
 )
 async def create_body_measurement_endpoint(
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    body_measurements_service: Annotated[
+        BodyMeasurementsServices, Depends(get_body_measurements_service)
+    ],
     body_measurement: BodyMeasurementCreate,
 ) -> BodyMeasurementRead:
     """
     Create a new body measurement with the provided information.
     """
     entity = BodyMeasurements(**body_measurement.__dict__)
-    measurement = await BodyMeasurementsRepository(db).create_body_measurement(
-        entity
-    )
+    try:
+        measurement = await body_measurements_service.create_body_measurement(
+            entity
+        )
+    except CannotSetIdException as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except UserNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
     return BodyMeasurementRead(**measurement.__dict__)
 
 
@@ -56,12 +66,14 @@ async def create_body_measurement_endpoint(
     },
 )
 async def get_body_measurements_endpoint(
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    body_measurements_service: Annotated[
+        BodyMeasurementsServices, Depends(get_body_measurements_service)
+    ],
 ) -> list[BodyMeasurementRead]:
     """
     Retrieve a list of all body measurements.
     """
-    measurements = await BodyMeasurementsRepository(db).get_body_measurements()
+    measurements = await body_measurements_service.get_body_measurements()
     return [BodyMeasurementRead(**m.__dict__) for m in measurements]
 
 
@@ -77,14 +89,17 @@ async def get_body_measurements_endpoint(
     },
 )
 async def get_body_measurement_by_id_endpoint(
-    id: int, db: Annotated[AsyncSession, Depends(get_async_db)]
+    id: int,
+    body_measurements_service: Annotated[
+        BodyMeasurementsServices, Depends(get_body_measurements_service)
+    ],
 ) -> BodyMeasurementRead:
     """
     Retrieve details of a body measurement by its unique ID.
     """
-    body_measurement = await BodyMeasurementsRepository(
-        db
-    ).get_body_measurement_by_id(id)
+    body_measurement = (
+        await body_measurements_service.get_body_measurement_by_id(id)
+    )
 
     if not body_measurement:
         raise HTTPException(
@@ -104,17 +119,26 @@ async def get_body_measurement_by_id_endpoint(
         200: {
             "description": "List of body measurements for the specified user retrieved successfully"
         },
+        404: {"description": "User not found"},
     },
 )
 async def get_body_measurements_by_user_id_endpoint(
-    user_id: int, db: Annotated[AsyncSession, Depends(get_async_db)]
+    user_id: int,
+    body_measurements_service: Annotated[
+        BodyMeasurementsServices, Depends(get_body_measurements_service)
+    ],
 ) -> list[BodyMeasurementRead]:
     """
     Retrieve a list of body measurements for a specific user by their unique ID.
     """
-    measurements = await BodyMeasurementsRepository(
-        db
-    ).get_body_measurement_by_user_id(user_id)
+    try:
+        measurements = (
+            await body_measurements_service.get_body_measurement_by_user_id(
+                user_id
+            )
+        )
+    except UserNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
     return (
         [BodyMeasurementRead(**m.__dict__) for m in measurements]
         if measurements
@@ -137,19 +161,23 @@ async def get_body_measurements_by_user_id_endpoint(
 async def update_body_measurement_endpoint(
     id: int,
     body_measurement: BodyMeasurementUpdate,
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    body_measurements_service: Annotated[
+        BodyMeasurementsServices, Depends(get_body_measurements_service)
+    ],
 ) -> BodyMeasurementRead:
     """
     Update the details of an existing body measurement by its unique ID.
     """
     entity = BodyMeasurements(**body_measurement.__dict__)
     try:
-        updated_body_measurement = await BodyMeasurementsRepository(
-            db
-        ).update_body_measurement(id, entity)
+        updated_body_measurement = (
+            await body_measurements_service.update_body_measurement(id, entity)
+        )
         return BodyMeasurementRead(**updated_body_measurement.__dict__)
-    except ValueError as e:
+    except BodyMeasurementNotFoundException as e:
         raise HTTPException(status_code=404, detail=str(e))
+    except CannotChangeIdException as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @router.delete(
@@ -163,12 +191,15 @@ async def update_body_measurement_endpoint(
     },
 )
 async def delete_body_measurement_endpoint(
-    id: int, db: Annotated[AsyncSession, Depends(get_async_db)]
+    id: int,
+    body_measurements_service: Annotated[
+        BodyMeasurementsServices, Depends(get_body_measurements_service)
+    ],
 ) -> None:
     """
     Delete an existing body measurement by its unique ID.
     """
     try:
-        await BodyMeasurementsRepository(db).delete_body_measurement(id)
-    except ValueError as e:
+        await body_measurements_service.delete_body_measurement(id)
+    except BodyMeasurementNotFoundException as e:
         raise HTTPException(status_code=404, detail=str(e))
