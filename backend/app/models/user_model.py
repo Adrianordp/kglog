@@ -13,20 +13,14 @@ This model is used to store and manage user information
 """
 
 from datetime import UTC, date, datetime
-from enum import Enum as PyEnum
 
 from sqlalchemy import Date, DateTime, Enum, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.entities.user import Gender
 from app.models.base import Base
 from app.models.body_composition_model import BodyComposition
 from app.models.body_measurements_model import BodyMeasurements
-
-
-class Gender(PyEnum):
-    MALE = "MALE"
-    FEMALE = "FEMALE"
-    OTHER = "OTHER"
 
 
 class User(Base):
