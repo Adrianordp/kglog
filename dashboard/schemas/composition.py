@@ -3,7 +3,6 @@ Schemas for body composition in app.models.body_composition.
 """
 
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -17,23 +16,23 @@ class CompositionBase(BaseModel):
         ..., description="Date of measurement in YYYY-MM-DDTHH:MM:SS format"
     )
     weight: float = Field(..., description="Weight in kilograms", gt=0.0)
-    is_fat_estimated: Optional[bool] = Field(
+    is_fat_estimated: bool | None = Field(
         True,
         description="Indicates if the fat percentage is estimated (true) or measured (false)",
     )
-    is_muscle_estimated: Optional[bool] = Field(
+    is_muscle_estimated: bool | None = Field(
         True,
         description="Indicates if the muscle percentage is estimated (true) or measured (false)",
     )
-    is_bone_estimated: Optional[bool] = Field(
+    is_bone_estimated: bool | None = Field(
         True,
         description="Indicates if the bone percentage is estimated (true) or measured (false)",
     )
-    is_water_estimated: Optional[bool] = Field(
+    is_water_estimated: bool | None = Field(
         True,
         description="Indicates if the water percentage is estimated (true) or measured (false)",
     )
-    is_visceral_fat_estimated: Optional[bool] = Field(
+    is_visceral_fat_estimated: bool | None = Field(
         True,
         description="Indicates if the visceral fat level is estimated (true) or measured (false)",
     )
@@ -51,7 +50,7 @@ class CompositionRead(CompositionBase):
         ...,
         description="Identifier of the user to whom the body composition record belongs",
     )
-    id_measurements: Optional[int] = Field(
+    id_measurements: int | None = Field(
         None,
         description="ID of the measurements used for estimation, if applicable",
     )

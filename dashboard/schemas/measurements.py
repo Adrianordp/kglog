@@ -16,16 +16,12 @@ class MeasurementBase(BaseModel):
         ..., description="Date of measurement in YYYY-MM-DDTHH:MM:SS format"
     )
     height: int = Field(..., description="Height in centimeters", gt=0)
-    neck: int = Field(
-        ..., description="Neck widest circumference in centimeters", gt=0
-    )
+    neck: int = Field(..., description="Neck widest circumference in centimeters", gt=0)
     neck_to_shoulder: int = Field(
         ..., description="Neck to shoulder length in centimeters", gt=0
     )
     sleeve: int = Field(..., description="Sleeve length in centimeters", gt=0)
-    bust: int = Field(
-        ..., description="Bust widest circumference in centimeters", gt=0
-    )
+    bust: int = Field(..., description="Bust widest circumference in centimeters", gt=0)
     left_arm: int = Field(
         ..., description="Left arm widest circumference in centimeters", gt=0
     )
@@ -35,9 +31,7 @@ class MeasurementBase(BaseModel):
     waist: int = Field(
         ..., description="Waist narrowest circumference in centimeters", gt=0
     )
-    hip: int = Field(
-        ..., description="Hip widest circumference in centimeters", gt=0
-    )
+    hip: int = Field(..., description="Hip widest circumference in centimeters", gt=0)
     inseam_to_ankle: int = Field(
         ..., description="Inseam to ankle length in centimeters", gt=0
     )
@@ -74,15 +68,12 @@ class MeasurementBase(BaseModel):
     )
 
 
-
 class MeasurementRead(MeasurementBase):
     """
     Schema for reading a body measurement.
     """
 
-    id: int = Field(
-        ..., description="Unique identifier of the body measurement"
-    )
+    id: int = Field(..., description="Unique identifier of the body measurement")
     id_user: int = Field(
         ...,
         description="Identifier of the user to whom the measurement belongs",

@@ -1,4 +1,4 @@
-from typing import Annotated, List
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -45,7 +45,7 @@ async def create_body_measurement_endpoint(
 
 @router.get(
     "/",
-    response_model=List[BodyMeasurementRead],
+    response_model=list[BodyMeasurementRead],
     summary="Get all body measurements",
     description="Retrieve a list of all body measurements.",
     response_description="List of body measurements",
@@ -57,7 +57,7 @@ async def create_body_measurement_endpoint(
 )
 async def get_body_measurements_endpoint(
     db: Annotated[AsyncSession, Depends(get_async_db)],
-) -> List[BodyMeasurementRead]:
+) -> list[BodyMeasurementRead]:
     """
     Retrieve a list of all body measurements.
     """
@@ -94,7 +94,7 @@ async def get_body_measurement_by_id_endpoint(
 
 @router.get(
     "/user/{user_id}",
-    response_model=List[BodyMeasurementRead],
+    response_model=list[BodyMeasurementRead],
     summary="Get body measurements by user ID",
     description="Retrieve a list of body measurements for a specific user by their unique ID.",
     response_description="List of body measurements for the specified user",
@@ -107,7 +107,7 @@ async def get_body_measurement_by_id_endpoint(
 async def get_body_measurements_by_user_id_endpoint(
     user_id: int,
     db: Annotated[AsyncSession, Depends(get_async_db)],
-) -> List[BodyMeasurementRead]:
+) -> list[BodyMeasurementRead]:
     """
     Retrieve a list of body measurements for a specific user by their unique ID.
     """

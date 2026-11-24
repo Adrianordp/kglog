@@ -3,7 +3,6 @@ Schemas for body composition in app.models.body_composition.
 """
 
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -17,23 +16,23 @@ class BodyCompositionBase(BaseModel):
         ..., description="Date of measurement in YYYY-MM-DDTHH:MM:SS format"
     )
     weight: float = Field(..., description="Weight in kilograms", gt=0.0)
-    is_fat_estimated: Optional[bool] = Field(
+    is_fat_estimated: bool = Field(
         True,
         description="Indicates if the fat percentage is estimated (true) or measured (false)",
     )
-    is_muscle_estimated: Optional[bool] = Field(
+    is_muscle_estimated: bool = Field(
         True,
         description="Indicates if the muscle percentage is estimated (true) or measured (false)",
     )
-    is_bone_estimated: Optional[bool] = Field(
+    is_bone_estimated: bool = Field(
         True,
         description="Indicates if the bone percentage is estimated (true) or measured (false)",
     )
-    is_water_estimated: Optional[bool] = Field(
+    is_water_estimated: bool = Field(
         True,
         description="Indicates if the water percentage is estimated (true) or measured (false)",
     )
-    is_visceral_fat_estimated: Optional[bool] = Field(
+    is_visceral_fat_estimated: bool = Field(
         True,
         description="Indicates if the visceral fat level is estimated (true) or measured (false)",
     )
@@ -48,36 +47,36 @@ class BodyCompositionCreate(BodyCompositionBase):
         ...,
         description="Identifier of the user to whom the body composition record belongs",
     )
-    id_measurements: Optional[int] = Field(
+    id_measurements: int | None = Field(
         None,
         description="ID of the measurements used for estimation, if applicable",
     )
 
-    fat_percentage: Optional[float] = Field(
+    fat_percentage: float | None = Field(
         None,
         description="Body fat percentage as a decimal (e.g., 0.15 for 15%)",
         gt=0.0,
         lt=1.0,
     )
-    muscle_percentage: Optional[float] = Field(
+    muscle_percentage: float | None = Field(
         None,
         description="Muscle mass percentage as a decimal (e.g., 0.40 for 40%)",
         gt=0.0,
         lt=1.0,
     )
-    bone_percentage: Optional[float] = Field(
+    bone_percentage: float | None = Field(
         None,
         description="Bone mass percentage as a decimal (e.g., 0.05 for 5%)",
         gt=0.0,
         lt=1.0,
     )
-    water_percentage: Optional[float] = Field(
+    water_percentage: float | None = Field(
         None,
         description="Water percentage as a decimal (e.g., 0.60 for 60%)",
         gt=0.0,
         lt=1.0,
     )
-    visceral_fat: Optional[float] = Field(
+    visceral_fat: float | None = Field(
         None,
         description="Visceral fat level in cm² (calculated based on weight and fat percentage)",
         ge=0.0,
@@ -110,58 +109,58 @@ class BodyCompositionUpdate(BaseModel):
     Schema for updating an existing body composition record.
     """
 
-    measure_date: Optional[datetime] = Field(
+    measure_date: datetime | None = Field(
         None, description="Date of measurement in YYYY-MM-DDTHH:MM:SS format"
     )
-    weight: Optional[float] = Field(
+    weight: float | None = Field(
         None, description="Weight in kilograms", gt=0.0
     )
-    fat_percentage: Optional[float] = Field(
+    fat_percentage: float | None = Field(
         None,
         description="Body fat percentage as a decimal (e.g., 0.15 for 15%)",
         gt=0.0,
         lt=1.0,
     )
-    muscle_percentage: Optional[float] = Field(
+    muscle_percentage: float | None = Field(
         None,
         description="Muscle mass percentage as a decimal (e.g., 0.40 for 40%)",
         gt=0.0,
         lt=1.0,
     )
-    bone_percentage: Optional[float] = Field(
+    bone_percentage: float | None = Field(
         None,
         description="Bone mass percentage as a decimal (e.g., 0.05 for 5%)",
         gt=0.0,
         lt=1.0,
     )
-    water_percentage: Optional[float] = Field(
+    water_percentage: float | None = Field(
         None,
         description="Water percentage as a decimal (e.g., 0.60 for 60%)",
         gt=0.0,
         lt=1.0,
     )
-    visceral_fat: Optional[float] = Field(
+    visceral_fat: float | None = Field(
         None,
         description="Visceral fat level in cm² (calculated based on weight and fat percentage)",
         ge=0.0,
     )
-    is_fat_estimated: Optional[bool] = Field(
+    is_fat_estimated: bool | None = Field(
         None,
         description="Indicates if the fat percentage is estimated (true) or measured (false)",
     )
-    is_muscle_estimated: Optional[bool] = Field(
+    is_muscle_estimated: bool | None = Field(
         None,
         description="Indicates if the muscle percentage is estimated (true) or measured (false)",
     )
-    is_bone_estimated: Optional[bool] = Field(
+    is_bone_estimated: bool | None = Field(
         None,
         description="Indicates if the bone percentage is estimated (true) or measured (false)",
     )
-    is_water_estimated: Optional[bool] = Field(
+    is_water_estimated: bool | None = Field(
         None,
         description="Indicates if the water percentage is estimated (true) or measured (false)",
     )
-    is_visceral_fat_estimated: Optional[bool] = Field(
+    is_visceral_fat_estimated: bool | None = Field(
         None,
         description="Indicates if the visceral fat level is estimated (true) or measured (false)",
     )
@@ -198,7 +197,7 @@ class BodyCompositionRead(BodyCompositionBase):
         ...,
         description="Identifier of the user to whom the body composition record belongs",
     )
-    id_measurements: Optional[int] = Field(
+    id_measurements: int | None = Field(
         None,
         description="ID of the measurements used for estimation, if applicable",
     )

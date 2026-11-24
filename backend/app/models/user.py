@@ -12,7 +12,7 @@ This model represents a user, including:
 This model is used to store and manage user information
 """
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from enum import Enum as PyEnum
 
 from sqlalchemy import Date, DateTime, Enum, Integer, String
@@ -44,12 +44,12 @@ class User(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
     )
 
     body_compositions: Mapped[list["BodyComposition"]] = relationship(

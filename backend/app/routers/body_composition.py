@@ -1,4 +1,4 @@
-from typing import Annotated, List
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -46,14 +46,14 @@ async def create_body_composition_endpoint(
 
 @router.get(
     "/",
-    response_model=List[BodyCompositionRead],
+    response_model=list[BodyCompositionRead],
     summary="Get all body compositions",
     description="Retrieve a list of all body compositions.",
     response_description="List of body compositions",
 )
 async def get_body_compositions_endpoint(
     db: Annotated[AsyncSession, Depends(get_async_db)],
-) -> List[BodyCompositionRead]:
+) -> list[BodyCompositionRead]:
     """
     Retrieve a list of all body compositions.
     """
@@ -90,7 +90,7 @@ async def get_body_composition_by_id_endpoint(
 
 @router.get(
     "/user/{id_user}",
-    response_model=List[BodyCompositionRead],
+    response_model=list[BodyCompositionRead],
     summary="Get body compositions by user ID",
     description="Retrieve a list of body compositions for a specific user.",
     response_description="List of body compositions for the specified user",
@@ -102,7 +102,7 @@ async def get_body_composition_by_id_endpoint(
 async def get_body_compositions_by_user_id_endpoint(
     id_user: int,
     db: Annotated[AsyncSession, Depends(get_async_db)],
-) -> List[BodyCompositionRead]:
+) -> list[BodyCompositionRead]:
     """
     Retrieve a list of body compositions for a specific user.
     """

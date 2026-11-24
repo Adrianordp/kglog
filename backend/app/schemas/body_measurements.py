@@ -3,7 +3,6 @@ Schemas for body measurements in app.models.body_measurements.
 """
 
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field
 
@@ -117,55 +116,55 @@ class BodyMeasurementUpdate(BodyMeasurementBase):
     Schema for updating an existing body measurement.
     """
 
-    measure_date: Optional[datetime] = Field(
+    measure_date: datetime | None = Field(
         None, description="Date of measurement in YYYY-MM-DDTHH:MM:SS format"
     )
-    height: Optional[float] = Field(
+    height: float | None = Field(
         None, description="Height in centimeters", gt=0
     )
-    neck: Optional[float] = Field(
+    neck: float | None = Field(
         None, description="Neck widest circumference in centimeters", gt=0
     )
-    neck_to_shoulder: Optional[float] = Field(
+    neck_to_shoulder: float | None = Field(
         None, description="Neck to shoulder length in centimeters", gt=0
     )
-    sleeve: Optional[float] = Field(
+    sleeve: float | None = Field(
         None, description="Sleeve length in centimeters", gt=0
     )
-    bust: Optional[float] = Field(
+    bust: float | None = Field(
         None, description="Bust widest circumference in centimeters", gt=0
     )
-    left_arm: Optional[float] = Field(
+    left_arm: float | None = Field(
         None, description="Left arm widest circumference in centimeters", gt=0
     )
-    right_arm: Optional[float] = Field(
+    right_arm: float | None = Field(
         None, description="Right arm widest circumference in centimeters", gt=0
     )
-    waist: Optional[float] = Field(
+    waist: float | None = Field(
         None, description="Waist narrowest circumference in centimeters", gt=0
     )
-    hip: Optional[float] = Field(
+    hip: float | None = Field(
         None, description="Hip widest circumference in centimeters", gt=0
     )
-    inseam_to_ankle: Optional[float] = Field(
+    inseam_to_ankle: float | None = Field(
         None, description="Inseam to ankle length in centimeters", gt=0
     )
-    left_leg: Optional[float] = Field(
+    left_leg: float | None = Field(
         None, description="Left leg widest circumference in centimeters", gt=0
     )
-    right_leg: Optional[float] = Field(
+    right_leg: float | None = Field(
         None, description="Right leg widest circumference in centimeters", gt=0
     )
-    left_calf: Optional[float] = Field(
+    left_calf: float | None = Field(
         None, description="Left calf widest circumference in centimeters", gt=0
     )
-    right_calf: Optional[float] = Field(
+    right_calf: float | None = Field(
         None, description="Right calf widest circumference in centimeters", gt=0
     )
-    shoulders: Optional[float] = Field(
+    shoulders: float | None = Field(
         None, description="Shoulders width (widest point) in centimeters", gt=0
     )
-    trunk: Optional[float] = Field(
+    trunk: float | None = Field(
         None,
         description=(
             "Trunk length from the top of the widest point on the pelvis "
@@ -174,7 +173,7 @@ class BodyMeasurementUpdate(BodyMeasurementBase):
         ),
         gt=0,
     )
-    pelvis: Optional[float] = Field(
+    pelvis: float | None = Field(
         None,
         description=(
             "Pelvis width (between iliac spines of the pelvis) in centimeters"

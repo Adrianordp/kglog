@@ -2,7 +2,7 @@
 Database configuration and session management for the application.
 """
 
-from typing import AsyncGenerator, Generator
+from collections.abc import AsyncGenerator, Generator
 
 from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
@@ -25,11 +25,7 @@ AsyncSessionLocal = sessionmaker(
     autocommit=False,
 )
 
-SessionLocal = sessionmaker(
-    bind=sync_engine,
-    autocommit=False,
-    autoflush=False,
-)
+SessionLocal = sessionmaker(bind=sync_engine, autocommit=False, autoflush=False)
 
 
 async def get_async_db() -> AsyncGenerator[AsyncSession, None]:

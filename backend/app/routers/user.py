@@ -1,4 +1,4 @@
-from typing import Annotated, List
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -39,14 +39,14 @@ async def create_user_endpoint(
 
 @router.get(
     "/",
-    response_model=List[UserRead],
+    response_model=list[UserRead],
     summary="Get all users",
     description="Retrieve a list of all users in the system.",
     response_description="List of users",
 )
 async def get_users_endpoint(
     db: Annotated[AsyncSession, Depends(get_async_db)],
-) -> List[UserRead]:
+) -> list[UserRead]:
     """
     Retrieve a list of all users in the system.
     """

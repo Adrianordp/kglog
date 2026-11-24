@@ -10,9 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.body_composition import BodyComposition
 from app.models.body_measurements import BodyMeasurements
 from app.models.user import Gender, User
-from app.repositories.body_measurements import (
-    get_body_measurement_by_id,
-)
+from app.repositories.body_measurements import get_body_measurement_by_id
 from app.repositories.user import get_user_by_id
 from app.schemas.body_composition import (
     BodyCompositionCreate,
@@ -43,9 +41,7 @@ async def calculate_age(date_of_birth: date, measure_date: datetime) -> int:
 
 
 async def viceral_fat_formula(
-    user: User,
-    msmnt: BodyMeasurements,
-    age: int,
+    user: User, msmnt: BodyMeasurements, age: int
 ) -> float:
     """
     Calculate visceral fat area (VFA).

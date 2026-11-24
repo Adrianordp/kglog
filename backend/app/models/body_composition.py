@@ -18,7 +18,7 @@ useful for tracking fitness and health progress.
 """
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, Float, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -39,7 +39,7 @@ class BodyComposition(Base):
     id_user: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE")
     )
-    id_measurements: Mapped[Optional[int]] = mapped_column(
+    id_measurements: Mapped[int | None] = mapped_column(
         ForeignKey("body_measurements.id", ondelete="SET NULL"), nullable=True
     )
 
