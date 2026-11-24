@@ -1,13 +1,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_async_db
+from app.core.dependencies import get_user_service
 from app.core.security import get_password_hash
 from app.entities.user import User
-from app.repositories.user_repository import UserRepository
 from app.schemas.user_schema import UserCreate, UserRead, UserUpdate
+from app.services.user_services import UserServices
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -25,7 +24,8 @@ router = APIRouter(prefix="/users", tags=["users"])
     },
 )
 async def create_user_endpoint(
-    db: Annotated[AsyncSession, Depends(get_async_db)], user: UserCreate
+    user_service: Annotated[UserServices, Depends(get_user_service)],
+    user: UserCreate,
 ) -> UserRead:
     """
     Create a new user with the provided information.
@@ -37,8 +37,7 @@ async def create_user_endpoint(
         date_of_birth=user.date_of_birth,
         gender=user.gender,
     )
-
-    created_user = await UserRepository(db).create_user(user_entity)
+    created_user = await user_service.create_user(user_entity)
     return UserRead(**created_user.__dict__)
 
 
@@ -50,12 +49,12 @@ async def create_user_endpoint(
     response_description="List of users",
 )
 async def get_users_endpoint(
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    user_service: Annotated[UserServices, Depends(get_user_service)],
 ) -> list[UserRead]:
     """
     Retrieve a list of all users in the system.
     """
-    users = await UserRepository(db).get_users()
+    users = await user_service.get_users()
     return [UserRead(**u.__dict__) for u in users]
 
 
@@ -71,12 +70,12 @@ async def get_users_endpoint(
     },
 )
 async def get_user_by_id_endpoint(
-    db: Annotated[AsyncSession, Depends(get_async_db)], id: int
+    user_service: Annotated[UserServices, Depends(get_user_service)], id: int
 ) -> UserRead:
     """
     Retrieve a user by their unique ID.
     """
-    user = await UserRepository(db).get_user_by_id(id)
+    user = await user_service.get_user_by_id(id)
 
     if not user:
         raise HTTPException(
@@ -99,7 +98,7 @@ async def get_user_by_id_endpoint(
     },
 )
 async def update_user_endpoint(
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    user_service: Annotated[UserServices, Depends(get_user_service)],
     id: int,
     user: UserUpdate,
 ) -> UserRead:
@@ -121,7 +120,7 @@ async def update_user_endpoint(
         user_entity.password_hash = get_password_hash(
             user.password.get_secret_value()
         )
-    updated_user = await UserRepository(db).update_user(id, user_entity)
+    updated_user = await user_service.update_user(id, user_entity)
     return UserRead(**updated_user.__dict__)
 
 
@@ -136,12 +135,12 @@ async def update_user_endpoint(
     },
 )
 async def delete_user_endpoint(
-    db: Annotated[AsyncSession, Depends(get_async_db)], id: int
+    user_service: Annotated[UserServices, Depends(get_user_service)], id: int
 ) -> None:
     """
     Delete a user by their unique ID.
     """
     try:
-        await UserRepository(db).delete_user(id)
+        await user_service.delete_user(id)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

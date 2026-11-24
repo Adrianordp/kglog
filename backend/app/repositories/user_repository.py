@@ -2,7 +2,7 @@
 Repository for managing users in the database.
 """
 
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.entities.user import User
@@ -48,35 +48,32 @@ class UserRepository:
         """
         Update an existing user.
         """
-        stmt = select(UserModel).where(UserModel.id == id)
+        stmt = (
+            update(UserModel)
+            .where(UserModel.id == id)
+            .values(
+                **{
+                    k: v
+                    for k, v in user.__dict__.items()
+                    if k != "id" and v is not None
+                }
+            )
+            .returning(UserModel)
+        )
         query = await self.session.execute(stmt)
-        query_element = query.scalar_one_or_none()
+        result = query.scalar_one_or_none()
 
-        if not query_element:
+        if not result:
             raise ValueError(f"User with id {id} not found")
 
-        for key, value in user.__dict__.items():
-            if key == "id":
-                continue
-            if value is None:
-                continue
-            setattr(query_element, key, value)
-
         await self.session.commit()
-        await self.session.refresh(query_element)
 
-        return query_element.to_entity()
+        return result.to_entity()
 
     async def delete_user(self, id: int) -> None:
         """
         Delete a user by ID.
         """
-        stmt = select(UserModel).where(UserModel.id == id)
-        query = await self.session.execute(stmt)
-        query_element = query.scalar_one_or_none()
-
-        if not query_element:
-            raise ValueError(f"User with id {id} not found")
-
-        await self.session.delete(query_element)
+        stmt = delete(UserModel).where(UserModel.id == id)
+        await self.session.execute(stmt)
         await self.session.commit()
