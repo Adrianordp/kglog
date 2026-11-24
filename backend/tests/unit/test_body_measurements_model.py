@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.models.body_measurements_model import BodyMeasurements
 
@@ -7,7 +7,7 @@ def test_body_measurement_model():
     data = {
         "id": 1,
         "id_user": 1,
-        "measure_date": datetime(2024, 1, 1, 0, 0, 0, tzinfo=timezone.utc),
+        "measure_date": datetime(2024, 1, 1, 0, 0, 0, tzinfo=UTC),
         "height": 180.0,
         "neck": 40.0,
         "neck_to_shoulder": 50.0,

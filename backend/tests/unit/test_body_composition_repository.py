@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import pytest
 import pytest_asyncio
@@ -6,7 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.body_measurements_model import BodyMeasurements
 from app.models.user_model import Gender, User
-from app.repositories import body_composition_repository as composition_repo
+from app.repositories.body_composition_repository import (
+    BodyCompositionRepository,
+)
 from app.schemas.body_composition_schema import (
     BodyCompositionCreate,
     BodyCompositionUpdate,
@@ -32,7 +34,7 @@ async def setup_user_and_measurements(
     # Create measurements
     measurements = BodyMeasurements(
         id_user=user.id,
-        measure_date=datetime(2024, 1, 1, tzinfo=timezone.utc),
+        measure_date=datetime(2024, 1, 1, tzinfo=UTC),
         height=180,
         neck=40,
         neck_to_shoulder=30,
@@ -74,9 +76,9 @@ async def test_repo_create_composition(
         water_percentage=0.35,
     )
 
-    created_measurement = await composition_repo.create_body_composition(
-        async_session, create_data
-    )
+    created_measurement = await BodyCompositionRepository(
+        async_session
+    ).create_body_composition(create_data)
 
     assert created_measurement.id is not None
 
@@ -93,9 +95,9 @@ async def test_repo_create_composition_minimal(
         weight=80,
     )
 
-    created_measurement = await composition_repo.create_body_composition(
-        async_session, create_data
-    )
+    created_measurement = await BodyCompositionRepository(
+        async_session
+    ).create_body_composition(create_data)
 
     assert created_measurement.id is not None
 
@@ -114,8 +116,8 @@ async def test_repo_create_missing_percentages(
     with pytest.raises(
         ValueError, match="Insufficient data to create body composition"
     ):
-        await composition_repo.create_body_composition(
-            async_session, create_data
+        await BodyCompositionRepository(async_session).create_body_composition(
+            create_data
         )
 
 
@@ -134,9 +136,13 @@ async def test_repo_get_all_compositions(
         bone_percentage=0.05,
         water_percentage=0.35,
     )
-    await composition_repo.create_body_composition(async_session, create_data)
+    await BodyCompositionRepository(async_session).create_body_composition(
+        create_data
+    )
 
-    measurements = await composition_repo.get_body_compositions(async_session)
+    measurements = await BodyCompositionRepository(
+        async_session
+    ).get_body_compositions()
 
     assert len(measurements) == 1
     assert measurements[0].id_user == user.id
@@ -157,13 +163,13 @@ async def test_repo_get_composition_by_id(
         bone_percentage=0.05,
         water_percentage=0.35,
     )
-    created_composition = await composition_repo.create_body_composition(
-        async_session, create_data
-    )
+    created_composition = await BodyCompositionRepository(
+        async_session
+    ).create_body_composition(create_data)
 
-    composition = await composition_repo.get_body_composition_by_id(
-        async_session, id=created_composition.id
-    )
+    composition = await BodyCompositionRepository(
+        async_session
+    ).get_body_composition_by_id(id=created_composition.id)
 
     assert composition is not None
     assert composition.id == created_composition.id
@@ -185,10 +191,12 @@ async def test_repo_get_compositions_by_user_id(
         bone_percentage=0.05,
         water_percentage=0.35,
     )
-    await composition_repo.create_body_composition(async_session, create_data)
-    measurements = await composition_repo.get_body_composition_by_user_id(
-        async_session, id_user=user.id
+    await BodyCompositionRepository(async_session).create_body_composition(
+        create_data
     )
+    measurements = await BodyCompositionRepository(
+        async_session
+    ).get_body_composition_by_user_id(id_user=user.id)
 
     assert len(measurements) == 1
     assert measurements[0].id_user == user.id
@@ -209,9 +217,9 @@ async def test_repo_update_composition(
         bone_percentage=0.05,
         water_percentage=0.35,
     )
-    created_composition = await composition_repo.create_body_composition(
-        async_session, create_data
-    )
+    created_composition = await BodyCompositionRepository(
+        async_session
+    ).create_body_composition(create_data)
     update_data = BodyCompositionUpdate(
         weight=85,
         fat_percentage=0.22,
@@ -220,8 +228,11 @@ async def test_repo_update_composition(
         water_percentage=0.32,
     )
 
-    updated_composition = await composition_repo.update_body_composition(
-        async_session, id=created_composition.id, body_composition=update_data
+    updated_composition = await BodyCompositionRepository(
+        async_session
+    ).update_body_composition(
+        id=created_composition.id,
+        body_composition=update_data,
     )
 
     assert updated_composition.weight == 85
@@ -246,15 +257,15 @@ async def test_repo_delete_composition(
         bone_percentage=0.05,
         water_percentage=0.35,
     )
-    created_composition = await composition_repo.create_body_composition(
-        async_session, create_data
+    created_composition = await BodyCompositionRepository(
+        async_session
+    ).create_body_composition(create_data)
+
+    await BodyCompositionRepository(async_session).delete_body_composition(
+        id=created_composition.id
     )
 
-    await composition_repo.delete_body_composition(
-        async_session, id=created_composition.id
-    )
-
-    composition = await composition_repo.get_body_composition_by_id(
-        async_session, id=created_composition.id
-    )
+    composition = await BodyCompositionRepository(
+        async_session
+    ).get_body_composition_by_id(id=created_composition.id)
     assert composition is None

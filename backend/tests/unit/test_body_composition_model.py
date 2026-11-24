@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app.models.body_composition_model import BodyComposition
 
@@ -7,7 +7,7 @@ def test_body_composition_model():
     data = {
         "id": 1,
         "id_user": 1,
-        "measure_date": datetime(2024, 1, 1, 0, 0, 0, tzinfo=timezone.utc),
+        "measure_date": datetime(2024, 1, 1, 0, 0, 0, tzinfo=UTC),
         "weight": 70.0,
         "fat_percentage": 0.15,
         "fat_kg": 10.5,

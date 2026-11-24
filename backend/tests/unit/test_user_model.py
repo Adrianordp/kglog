@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from app.models.user_model import Gender, User
 
@@ -11,8 +11,8 @@ def test_user_model():
         "password_hash": "securepassword123",
         "date_of_birth": date(1990, 1, 1),
         "gender": Gender.MALE,
-        "created_at": datetime(2024, 1, 1, 0, 0, 0, tzinfo=timezone.utc),
-        "updated_at": datetime(2024, 1, 1, 0, 0, 0, tzinfo=timezone.utc),
+        "created_at": datetime(2024, 1, 1, 0, 0, 0, tzinfo=UTC),
+        "updated_at": datetime(2024, 1, 1, 0, 0, 0, tzinfo=UTC),
     }
 
     user = User(**data)

@@ -1,7 +1,9 @@
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.repositories import body_measurements_repository as measurements_repo
+from app.repositories.body_measurements_repository import (
+    BodyMeasurementsRepository,
+)
 from app.schemas.body_measurements_schema import (
     BodyMeasurementCreate,
     BodyMeasurementUpdate,
@@ -31,9 +33,10 @@ async def test_repo_create_measurements(async_session: AsyncSession):
         trunk=60.0,
         pelvis=40.0,
     )
+    measurements_repo = BodyMeasurementsRepository(async_session)
 
     created_measurement = await measurements_repo.create_body_measurement(
-        async_session, create_data
+        create_data
     )
 
     assert created_measurement.id is not None
@@ -62,9 +65,10 @@ async def test_repo_get_all_measurements(async_session: AsyncSession):
         trunk=60.0,
         pelvis=40.0,
     )
-    await measurements_repo.create_body_measurement(async_session, create_data)
+    measurements_repo = BodyMeasurementsRepository(async_session)
+    await measurements_repo.create_body_measurement(create_data)
 
-    measurements = await measurements_repo.get_body_measurements(async_session)
+    measurements = await measurements_repo.get_body_measurements()
 
     assert len(measurements) >= 1
 
@@ -92,10 +96,11 @@ async def test_repo_get_measurements_by_user_id(async_session: AsyncSession):
         trunk=60.0,
         pelvis=40.0,
     )
-    await measurements_repo.create_body_measurement(async_session, create_data)
+    measurements_repo = BodyMeasurementsRepository(async_session)
+    await measurements_repo.create_body_measurement(create_data)
 
     measurements = await measurements_repo.get_body_measurement_by_user_id(
-        async_session, id_user=1
+        id_user=1
     )
 
     assert len(measurements) == 1
@@ -125,12 +130,13 @@ async def test_repo_get_measurement_by_id(async_session: AsyncSession):
         trunk=60.0,
         pelvis=40.0,
     )
+    measurements_repo = BodyMeasurementsRepository(async_session)
     created_measurement = await measurements_repo.create_body_measurement(
-        async_session, create_data
+        create_data
     )
 
     measurement = await measurements_repo.get_body_measurement_by_id(
-        async_session, id=created_measurement.id
+        id=created_measurement.id
     )
 
     assert measurement is not None
@@ -161,13 +167,14 @@ async def test_repo_update_measurement(async_session: AsyncSession):
         trunk=60.0,
         pelvis=40.0,
     )
+    measurements_repo = BodyMeasurementsRepository(async_session)
     created_measurement = await measurements_repo.create_body_measurement(
-        async_session, create_data
+        create_data
     )
     update_data = BodyMeasurementUpdate(height=185.0)
 
     updated_measurement = await measurements_repo.update_body_measurement(
-        async_session, id=created_measurement.id, body_measurement=update_data
+        id=created_measurement.id, body_measurement=update_data
     )
 
     assert updated_measurement.height == 185.0
@@ -196,16 +203,15 @@ async def test_repo_delete_measurement(async_session: AsyncSession):
         trunk=60.0,
         pelvis=40.0,
     )
+    measurements_repo = BodyMeasurementsRepository(async_session)
     created_measurement = await measurements_repo.create_body_measurement(
-        async_session, create_data
+        create_data
     )
 
-    await measurements_repo.delete_body_measurement(
-        async_session, id=created_measurement.id
-    )
+    await measurements_repo.delete_body_measurement(id=created_measurement.id)
 
     measurement = await measurements_repo.get_body_measurement_by_id(
-        async_session, id=created_measurement.id
+        id=created_measurement.id
     )
 
     assert measurement is None

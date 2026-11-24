@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.repositories import user_repository as user_repo
+from app.repositories.user_repository import UserRepository
 from app.schemas.user_schema import Gender, UserCreate, UserUpdate
 
 
@@ -17,7 +17,7 @@ async def test_repo_create_user(async_session: AsyncSession):
         gender="MALE",
     )
 
-    created_user = await user_repo.create_user(async_session, create_data)
+    created_user = await UserRepository(async_session).create_user(create_data)
 
     assert created_user.id is not None
     assert created_user.username == "Test User"
@@ -37,9 +37,9 @@ async def test_repo_get_all_users(async_session: AsyncSession):
         date_of_birth="1990-01-01",
         gender="MALE",
     )
-    await user_repo.create_user(async_session, create_data)
+    await UserRepository(async_session).create_user(create_data)
 
-    users = await user_repo.get_users(async_session)
+    users = await UserRepository(async_session).get_users()
 
     assert len(users) == 1
 
@@ -53,9 +53,9 @@ async def test_repo_get_user_by_id(async_session: AsyncSession):
         date_of_birth="1990-01-01",
         gender="MALE",
     )
-    created_user = await user_repo.create_user(async_session, create_data)
+    created_user = await UserRepository(async_session).create_user(create_data)
 
-    user = await user_repo.get_user_by_id(async_session, created_user.id)
+    user = await UserRepository(async_session).get_user_by_id(created_user.id)
 
     assert user is not None
     assert user.id == created_user.id
@@ -70,7 +70,7 @@ async def test_repo_update_user(async_session: AsyncSession):
         date_of_birth="1990-01-01",
         gender="MALE",
     )
-    created_user = await user_repo.create_user(async_session, create_data)
+    created_user = await UserRepository(async_session).create_user(create_data)
     old_password_hash = created_user.password_hash
 
     update_data = UserUpdate(
@@ -81,8 +81,8 @@ async def test_repo_update_user(async_session: AsyncSession):
         gender="FEMALE",
     )
 
-    updated_user = await user_repo.update_user(
-        async_session, id=created_user.id, user=update_data
+    updated_user = await UserRepository(async_session).update_user(
+        id=created_user.id, user=update_data
     )
 
     assert updated_user.id == created_user.id
@@ -104,9 +104,9 @@ async def test_repo_delete_user(async_session: AsyncSession):
         date_of_birth="1990-01-01",
         gender="MALE",
     )
-    created_user = await user_repo.create_user(async_session, create_data)
+    created_user = await UserRepository(async_session).create_user(create_data)
 
-    await user_repo.delete_user(async_session, created_user.id)
+    await UserRepository(async_session).delete_user(created_user.id)
 
-    user = await user_repo.get_user_by_id(async_session, created_user.id)
+    user = await UserRepository(async_session).get_user_by_id(created_user.id)
     assert user is None

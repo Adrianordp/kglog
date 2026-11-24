@@ -11,9 +11,9 @@ from app.models.body_composition_model import BodyComposition
 from app.models.body_measurements_model import BodyMeasurements
 from app.models.user_model import Gender, User
 from app.repositories.body_measurements_repository import (
-    get_body_measurement_by_id,
+    BodyMeasurementsRepository,
 )
-from app.repositories.user_repository import get_user_by_id
+from app.repositories.user_repository import UserRepository
 from app.schemas.body_composition_schema import (
     BodyCompositionCreate,
     BodyCompositionRead,
@@ -317,9 +317,9 @@ class BodyCompositionRepository:
 
         # Collect measurements for estimation if provided
         if body_composition.id_measurements is not None:
-            measurement_record = await get_body_measurement_by_id(
-                self.session, body_composition.id_measurements
-            )
+            measurement_record = await BodyMeasurementsRepository(
+                self.session
+            ).get_body_measurement_by_id(body_composition.id_measurements)
 
             if measurement_record is None:
                 raise ValueError(
@@ -328,8 +328,8 @@ class BodyCompositionRepository:
                 )
 
             # Collect user information for estimation
-            user_record = await get_user_by_id(
-                self.session, body_composition.id_user
+            user_record = await UserRepository(self.session).get_user_by_id(
+                body_composition.id_user
             )
 
             age = await calculate_age(
