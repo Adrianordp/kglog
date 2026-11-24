@@ -3,11 +3,16 @@ class UserNotFoundException(Exception):
         super().__init__(detail)
 
 
-class CannotChangeUserIdException(Exception):
+class CannotChangeIdException(Exception):
     def __init__(self, detail: str):
         super().__init__(detail)
 
 
-class CannotSetUserIdException(Exception):
+class CannotSetIdException(Exception):
+    def __init__(self, detail: str):
+        super().__init__(detail)
+
+
+class BodyMeasurementNotFoundException(Exception):
     def __init__(self, detail: str):
         super().__init__(detail)

@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.core.dependencies import get_user_service
 from app.core.exceptions import (
-    CannotChangeUserIdException,
-    CannotSetUserIdException,
+    CannotChangeIdException,
+    CannotSetIdException,
     UserNotFoundException,
 )
 from app.core.security import get_password_hash
@@ -45,7 +45,7 @@ async def create_user_endpoint(
     )
     try:
         created_user = await user_service.create_user(user_entity)
-    except CannotSetUserIdException as e:
+    except CannotSetIdException as e:
         raise HTTPException(status_code=400, detail=f"Error creating user: {e}")
     return UserRead(**created_user.__dict__)
 
@@ -129,7 +129,7 @@ async def update_user_endpoint(
 
     try:
         updated_user = await user_service.update_user(id, user_update_dto)
-    except CannotChangeUserIdException as e:
+    except CannotChangeIdException as e:
         raise HTTPException(status_code=400, detail=str(e))
     except UserNotFoundException as e:
         raise HTTPException(status_code=404, detail=str(e))

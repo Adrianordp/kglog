@@ -1,6 +1,6 @@
 from app.core.exceptions import (
-    CannotChangeUserIdException,
-    CannotSetUserIdException,
+    CannotChangeIdException,
+    CannotSetIdException,
     UserNotFoundException,
 )
 from app.core.security import get_password_hash
@@ -15,9 +15,7 @@ class UserServices:
 
     async def create_user(self, user: User) -> User:
         if user.id:
-            raise CannotSetUserIdException(
-                "User ID cannot be set during creation"
-            )
+            raise CannotSetIdException("User ID cannot be set during creation")
         return await self.repository.create_user(user)
 
     async def delete_user(self, id: int) -> None:
@@ -42,7 +40,7 @@ class UserServices:
 
     async def update_user_db(self, id: int, user: User) -> User:
         if user.id and user.id != id:
-            raise CannotChangeUserIdException("User ID cannot be changed")
+            raise CannotChangeIdException("User ID cannot be changed")
         if not await self.repository.get_user_by_id(id):
             raise UserNotFoundException(f"User with id {id} does not exist")
         return await self.repository.update_user(id, user)
