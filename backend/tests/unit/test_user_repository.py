@@ -3,8 +3,8 @@ from datetime import date
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.repositories import user as user_repo
-from app.schemas.user import Gender, UserCreate, UserUpdate
+from app.repositories import user_repository as user_repo
+from app.schemas.user_schema import Gender, UserCreate, UserUpdate
 
 
 @pytest.mark.asyncio

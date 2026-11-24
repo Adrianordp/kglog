@@ -1,8 +1,8 @@
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.repositories import body_measurements as measurements_repo
-from app.schemas.body_measurements import (
+from app.repositories import body_measurements_repository as measurements_repo
+from app.schemas.body_measurements_schema import (
     BodyMeasurementCreate,
     BodyMeasurementUpdate,
 )

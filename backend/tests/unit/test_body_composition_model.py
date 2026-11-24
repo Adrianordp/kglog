@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.models.body_composition import BodyComposition
+from app.models.body_composition_model import BodyComposition
 
 
 def test_body_composition_model():

@@ -4,10 +4,10 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.body_measurements import BodyMeasurements
-from app.models.user import Gender, User
-from app.repositories import body_composition as composition_repo
-from app.schemas.body_composition import (
+from app.models.body_measurements_model import BodyMeasurements
+from app.models.user_model import Gender, User
+from app.repositories import body_composition_repository as composition_repo
+from app.schemas.body_composition_schema import (
     BodyCompositionCreate,
     BodyCompositionUpdate,
 )

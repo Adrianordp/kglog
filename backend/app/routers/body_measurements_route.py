@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_async_db
-from app.repositories.body_measurements import (
+from app.repositories.body_measurements_repository import (
     create_body_measurement,
     delete_body_measurement,
     get_body_measurement_by_id,
@@ -12,7 +12,7 @@ from app.repositories.body_measurements import (
     get_body_measurements,
     update_body_measurement,
 )
-from app.schemas.body_measurements import (
+from app.schemas.body_measurements_schema import (
     BodyMeasurementCreate,
     BodyMeasurementRead,
     BodyMeasurementUpdate,

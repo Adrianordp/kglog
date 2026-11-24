@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from app.schemas.body_composition import (
+from app.schemas.body_composition_schema import (
     BodyCompositionCreate,
     BodyCompositionRead,
     BodyCompositionUpdate,

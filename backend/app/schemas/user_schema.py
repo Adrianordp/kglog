@@ -6,7 +6,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, EmailStr, Field, SecretStr
 
-from app.models.user import Gender
+from app.models.user_model import Gender
 
 
 class UserBase(BaseModel):

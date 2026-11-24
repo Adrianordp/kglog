@@ -19,8 +19,8 @@ from sqlalchemy import Date, DateTime, Enum, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base
-from app.models.body_composition import BodyComposition
-from app.models.body_measurements import BodyMeasurements
+from app.models.body_composition_model import BodyComposition
+from app.models.body_measurements_model import BodyMeasurements
 
 
 class Gender(PyEnum):

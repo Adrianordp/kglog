@@ -6,9 +6,9 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.models.base import Base
-from app.models.body_composition import BodyComposition
-from app.models.body_measurements import BodyMeasurements
-from app.models.user import Gender, User
+from app.models.body_composition_model import BodyComposition
+from app.models.body_measurements_model import BodyMeasurements
+from app.models.user_model import Gender, User
 
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL", "sqlite+aiosqlite:///:memory:"

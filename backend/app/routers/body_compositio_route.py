@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_async_db
-from app.repositories.body_composition import (
+from app.repositories.body_composition_repository import (
     create_body_composition,
     delete_body_composition,
     get_body_composition_by_id,
@@ -13,7 +13,7 @@ from app.repositories.body_composition import (
     get_user_by_id,
     update_body_composition,
 )
-from app.schemas.body_composition import (
+from app.schemas.body_composition_schema import (
     BodyCompositionCreate,
     BodyCompositionRead,
     BodyCompositionUpdate,

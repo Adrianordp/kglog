@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.models.body_measurements import BodyMeasurements
+from app.models.body_measurements_model import BodyMeasurements
 
 
 def test_body_measurement_model():

@@ -1,7 +1,11 @@
 from fastapi import FastAPI
 
 from app.core.version import get_version
-from app.routers import body_composition, body_measurements, user
+from app.routers import (
+    body_compositio_route,
+    body_measurements_route,
+    user_route,
+)
 
 app = FastAPI(
     title="Kg-Log API",
@@ -38,6 +42,6 @@ def read_health():
     return {"status": "ok"}
 
 
-app.include_router(user.router)
-app.include_router(body_measurements.router)
-app.include_router(body_composition.router)
+app.include_router(user_route.router)
+app.include_router(body_measurements_route.router)
+app.include_router(body_compositio_route.router)

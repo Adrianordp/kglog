@@ -3,11 +3,11 @@ from datetime import UTC, datetime, timedelta
 import bcrypt
 from jose import JWTError, jwt
 
-from app.core.settings import settings
+from app.core.settings import settings_obj
 
-EXPIRE_MINUTES = settings.ACCESS_TOKEN_EXPIRE_MINUTES
-SECRET_KEY = settings.SECRET_KEY
-ALGORITHM = settings.ALGORITHM
+EXPIRE_MINUTES = settings_obj.ACCESS_TOKEN_EXPIRE_MINUTES
+SECRET_KEY = settings_obj.SECRET_KEY
+ALGORITHM = settings_obj.ALGORITHM
 
 
 def verify_password(password: str, hashed_password: str) -> bool:

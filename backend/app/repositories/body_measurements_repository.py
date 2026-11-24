@@ -5,8 +5,8 @@ Repository for managing body measurements in the database.
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.body_measurements import BodyMeasurements
-from app.schemas.body_measurements import (
+from app.models.body_measurements_model import BodyMeasurements
+from app.schemas.body_measurements_schema import (
     BodyMeasurementCreate,
     BodyMeasurementUpdate,
 )

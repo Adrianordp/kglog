@@ -4,9 +4,9 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 
 from app.core.database import AsyncGenerator, AsyncSession, get_async_db
-from app.models.body_measurements import BodyMeasurements
-from app.models.user import User
-from app.routers.body_measurements import router as user_router
+from app.models.body_measurements_model import BodyMeasurements
+from app.models.user_model import User
+from app.routers.body_measurements_route import router as user_router
 
 
 @pytest_asyncio.fixture

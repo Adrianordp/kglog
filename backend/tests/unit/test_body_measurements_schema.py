@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from app.schemas.body_measurements import (
+from app.schemas.body_measurements_schema import (
     BodyMeasurementCreate,
     BodyMeasurementRead,
     BodyMeasurementUpdate,

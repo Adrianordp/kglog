@@ -7,12 +7,14 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.body_composition import BodyComposition
-from app.models.body_measurements import BodyMeasurements
-from app.models.user import Gender, User
-from app.repositories.body_measurements import get_body_measurement_by_id
-from app.repositories.user import get_user_by_id
-from app.schemas.body_composition import (
+from app.models.body_composition_model import BodyComposition
+from app.models.body_measurements_model import BodyMeasurements
+from app.models.user_model import Gender, User
+from app.repositories.body_measurements_repository import (
+    get_body_measurement_by_id,
+)
+from app.repositories.user_repository import get_user_by_id
+from app.schemas.body_composition_schema import (
     BodyCompositionCreate,
     BodyCompositionRead,
     BodyCompositionUpdate,

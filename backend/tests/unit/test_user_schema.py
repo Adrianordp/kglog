@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from app.schemas.user import Gender, UserCreate, UserRead, UserUpdate
+from app.schemas.user_schema import Gender, UserCreate, UserRead, UserUpdate
 
 
 def test_user_create():

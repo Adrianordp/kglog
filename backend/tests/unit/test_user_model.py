@@ -1,6 +1,6 @@
 from datetime import date, datetime, timezone
 
-from app.models.user import Gender, User
+from app.models.user_model import Gender, User
 
 
 def test_user_model():

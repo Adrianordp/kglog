@@ -3,11 +3,11 @@ from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-from app.core.settings import settings
+from app.core.settings import settings_obj
 from app.models.base import Base
-from app.models.user import User  # noqa: F401
+from app.models.user_model import User  # noqa: F401
 
-DATABASE_URL = settings.DATABASE_URL
+DATABASE_URL = settings_obj.DATABASE_URL
 DATABASE_URL = DATABASE_URL.replace("+asyncpg", "")
 
 # this is the Alembic Config object, which provides
