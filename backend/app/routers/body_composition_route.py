@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_async_db
+from app.entities.body_composition import BodyComposition
 from app.repositories.body_composition_repository import (
     BodyCompositionRepository,
 )
@@ -36,8 +37,10 @@ async def create_body_composition_endpoint(
     """
     Create a new body composition with the provided information.
     """
+    entity = BodyComposition(**body_composition.__dict__)
     repository = BodyCompositionRepository(db)
-    return await repository.create_body_composition(body_composition)
+    composition = await repository.create_body_composition(entity)
+    return BodyCompositionRead(**composition.__dict__)
 
 
 @router.get(
@@ -54,7 +57,8 @@ async def get_body_compositions_endpoint(
     Retrieve a list of all body compositions.
     """
     repository = BodyCompositionRepository(db)
-    return await repository.get_body_compositions()
+    compositions = await repository.get_body_compositions()
+    return [BodyCompositionRead(**c.__dict__) for c in compositions]
 
 
 @router.get(
@@ -83,7 +87,7 @@ async def get_body_composition_by_id_endpoint(
             status_code=404, detail="Body composition not found"
         )
 
-    return body_composition
+    return BodyCompositionRead(**body_composition.__dict__)
 
 
 @router.get(
@@ -109,9 +113,10 @@ async def get_body_compositions_by_user_id_endpoint(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
-    return await BodyCompositionRepository(db).get_body_composition_by_user_id(
-        id_user
-    )
+    compositions = await BodyCompositionRepository(
+        db
+    ).get_body_composition_by_user_id(id_user)
+    return [BodyCompositionRead(**c.__dict__) for c in compositions]
 
 
 @router.put(
@@ -143,9 +148,10 @@ async def update_body_composition_endpoint(
             status_code=404, detail="Body composition not found"
         )
 
-    return await BodyCompositionRepository(db).update_body_composition(
-        id, body_composition
-    )
+    updated_composition = await BodyCompositionRepository(
+        db
+    ).update_body_composition(id, BodyComposition(**body_composition.__dict__))
+    return BodyCompositionRead(**updated_composition.__dict__)
 
 
 @router.delete(

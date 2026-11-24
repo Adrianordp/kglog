@@ -8,9 +8,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.entities.body_composition import BodyComposition
+from app.entities.body_measurement import BodyMeasurement
+from app.entities.user import Gender, User
 from app.models.body_composition_model import BodyCompositionModel
-from app.models.body_measurements_model import BodyMeasurementsModel
-from app.models.user_model import Gender, UserModel
 from app.repositories.body_measurements_repository import (
     BodyMeasurementsRepository,
 )
@@ -39,7 +39,7 @@ async def calculate_age(date_of_birth: date, measure_date: datetime) -> int:
 
 
 async def viceral_fat_formula(
-    user: UserModel, msmnt: BodyMeasurementsModel, age: int
+    user: User, msmnt: BodyMeasurement, age: int
 ) -> float:
     """
     Calculate visceral fat area (VFA).
@@ -65,6 +65,10 @@ async def viceral_fat_formula(
     Returns:
         The calculated visceral fat area (VFA) in cm²
     """
+    if msmnt.waist is None:
+        raise ValueError("Waist must be provided for estimation.")
+    if msmnt.neck is None:
+        raise ValueError("Neck must be provided for estimation.")
 
     if user.gender not in [Gender.MALE, Gender.FEMALE]:
         raise ValueError("Gender must be 'MALE' or 'FEMALE' for estimation.")
@@ -77,9 +81,7 @@ async def viceral_fat_formula(
     return max(vfa_liu, 0)
 
 
-async def fat_percentage_formula(
-    user: UserModel, msmnt: BodyMeasurementsModel
-) -> float:
+async def fat_percentage_formula(user: User, msmnt: BodyMeasurement) -> float:
     """
     Calculate fat percentage based on weight and other measurements.
 
@@ -98,11 +100,14 @@ async def fat_percentage_formula(
 
     Args:
         user: The user object containing necessary information for the calculation
-        msmnt: The body measurements object containing necessary measurements
+        msmnt: The body measurements object containing necessary measurements (height and waist must be provided)
     Returns:
         The calculated fat percentage as a decimal (e.g., 0.15 for 15%)
     """
-
+    if msmnt.height is None:
+        raise ValueError("Height must be provided for estimation.")
+    if msmnt.waist is None:
+        raise ValueError("Waist must be provided for estimation.")
     if user.gender not in [Gender.MALE, Gender.FEMALE]:
         raise ValueError("Gender must be 'MALE' or 'FEMALE' for estimation.")
 
@@ -117,7 +122,7 @@ async def fat_percentage_formula(
 
 
 async def water_percentage_formula(
-    user: UserModel, msmnt: BodyMeasurementsModel, age: int, weight: float
+    user: User, msmnt: BodyMeasurement, age: int, weight: float
 ) -> float:
     """
     Calculate water percentage based on Watson formula.
@@ -142,6 +147,10 @@ async def water_percentage_formula(
     Returns:
         The calculated water percentage as a decimal (e.g., 0.60 for 60%)
     """
+    if msmnt.height is None:
+        raise ValueError("Height must be provided for estimation.")
+    if msmnt.waist is None:
+        raise ValueError("Waist must be provided for estimation.")
 
     if user.gender not in [Gender.MALE, Gender.FEMALE]:
         raise ValueError("Gender must be 'MALE' or 'FEMALE' for estimation.")
@@ -159,8 +168,8 @@ async def water_percentage_formula(
 
 
 async def bone_percentage_formula(
-    user: UserModel,
-    msmnt: BodyMeasurementsModel,
+    user: User,
+    msmnt: BodyMeasurement,
     age: int,
     weight: float,
     body_fat_percentage: float = 0.15,
@@ -195,6 +204,19 @@ async def bone_percentage_formula(
     Returns:
         The calculated bone mass percentage as a decimal (e.g., 0.05 for 5%)
     """
+    if msmnt.height is None:
+        raise ValueError("Height must be provided for estimation.")
+
+    if msmnt.shoulders is None:
+        raise ValueError(
+            "Shoulders measurement must be provided for estimation."
+        )
+
+    if msmnt.trunk is None:
+        raise ValueError("Trunk measurement must be provided for estimation.")
+
+    if msmnt.pelvis is None:
+        raise ValueError("Pelvis measurement must be provided for estimation.")
 
     if user.gender not in [Gender.MALE, Gender.FEMALE]:
         raise ValueError("Gender must be 'MALE' or 'FEMALE' for estimation.")
@@ -217,7 +239,7 @@ async def bone_percentage_formula(
 
 
 async def muscle_percentage_formula(
-    user: UserModel, msmnt: BodyMeasurementsModel, age: int, weight: float
+    user: User, msmnt: BodyMeasurement, age: int, weight: float
 ) -> float:
     """
     Calculate appendicular skeletal muscle mass percentage.
@@ -242,6 +264,23 @@ async def muscle_percentage_formula(
     Returns:
         The calculated muscle mass percentage as a decimal (e.g., 0.40 for 40%)
     """
+    if msmnt.height is None:
+        raise ValueError("Height must be provided for estimation.")
+
+    if msmnt.left_arm is None or msmnt.right_arm is None:
+        raise ValueError(
+            "Both left and right arm measurements must be provided for estimation."
+        )
+
+    if msmnt.left_leg is None or msmnt.right_leg is None:
+        raise ValueError(
+            "Both left and right leg measurements must be provided for estimation."
+        )
+
+    if msmnt.left_calf is None or msmnt.right_calf is None:
+        raise ValueError(
+            "Both left and right calf measurements must be provided for estimation."
+        )
 
     if user.gender not in [Gender.MALE, Gender.FEMALE]:
         raise ValueError("Gender must be 'MALE' or 'FEMALE' for estimation.")
@@ -279,7 +318,9 @@ class BodyCompositionRepository:
 
         return [bc.to_entity() for bc in result]
 
-    async def get_body_composition_by_id(self, id: int) -> BodyComposition:
+    async def get_body_composition_by_id(
+        self, id: int
+    ) -> BodyComposition | None:
         """
         Get body composition by ID.
         """
@@ -309,6 +350,24 @@ class BodyCompositionRepository:
         """
         Create a new body composition.
         """
+        if body_composition.id_user is None:
+            raise ValueError("User ID must be provided")
+
+        # Collect user information for estimation
+        user_record = await UserRepository(self.session).get_user_by_id(
+            body_composition.id_user
+        )
+
+        if user_record is None:
+            raise ValueError(
+                f"User with ID {body_composition.id_user} not found"
+            )
+
+        if user_record.id is None:
+            raise ValueError(
+                f"User with ID {body_composition.id_user} not found"
+            )
+
         body_composition.is_bone_estimated = False
         body_composition.is_fat_estimated = False
         body_composition.is_muscle_estimated = False
@@ -326,15 +385,19 @@ class BodyCompositionRepository:
                     f"Measurements with ID {body_composition.id_measurements} "
                     "not found"
                 )
+            if measurement_record.id is None:
+                raise ValueError(
+                    f"Measurements with ID {body_composition.id_measurements} "
+                    "not found"
+                )
 
-            # Collect user information for estimation
-            user_record = await UserRepository(self.session).get_user_by_id(
-                body_composition.id_user
-            )
-
-            age = await calculate_age(
-                user_record.date_of_birth, measurement_record.measure_date
-            )
+            if (
+                user_record.date_of_birth is not None
+                and measurement_record.measure_date is not None
+            ):
+                age = await calculate_age(
+                    user_record.date_of_birth, measurement_record.measure_date
+                )
 
             if body_composition.visceral_fat is None:
                 body_composition.visceral_fat = await viceral_fat_formula(
@@ -350,7 +413,10 @@ class BodyCompositionRepository:
                 )
                 body_composition.is_fat_estimated = True
 
-            if body_composition.water_percentage is None:
+            if (
+                body_composition.water_percentage is None
+                and body_composition.weight is not None
+            ):
                 body_composition.water_percentage = (
                     await water_percentage_formula(
                         user_record,
@@ -361,7 +427,10 @@ class BodyCompositionRepository:
                 )
                 body_composition.is_water_estimated = True
 
-            if body_composition.bone_percentage is None:
+            if (
+                body_composition.bone_percentage is None
+                and body_composition.weight is not None
+            ):
                 body_composition.bone_percentage = (
                     await bone_percentage_formula(
                         user_record,
@@ -373,7 +442,10 @@ class BodyCompositionRepository:
                 )
                 body_composition.is_bone_estimated = True
 
-            if body_composition.muscle_percentage is None:
+            if (
+                body_composition.muscle_percentage is None
+                and body_composition.weight is not None
+            ):
                 body_composition.muscle_percentage = (
                     await muscle_percentage_formula(
                         user_record,
@@ -384,36 +456,40 @@ class BodyCompositionRepository:
                 )
                 body_composition.is_muscle_estimated = True
 
-        if any(
-            [
-                body_composition.fat_percentage is None,
-                body_composition.muscle_percentage is None,
-                body_composition.bone_percentage is None,
-                body_composition.water_percentage is None,
-            ]
-        ):
+        if body_composition.fat_percentage is None:
             raise ValueError(
-                "Insufficient data to create body composition. Either provide "
-                "measurements for estimation or specify all percentages."
+                "Fat percentage must be specified to calculate component kilograms."
             )
-        kg_data = {}
-        kg_data["fat_kg"] = (
+        if body_composition.muscle_percentage is None:
+            raise ValueError(
+                "Muscle percentage must be specified to calculate component kilograms."
+            )
+        if body_composition.bone_percentage is None:
+            raise ValueError(
+                "Bone percentage must be specified to calculate component kilograms."
+            )
+        if body_composition.water_percentage is None:
+            raise ValueError(
+                "Water percentage must be specified to calculate component kilograms."
+            )
+        if body_composition.weight is None:
+            raise ValueError(
+                "Weight must be specified to calculate component kilograms."
+            )
+        body_composition.fat_kg = (
             body_composition.weight * body_composition.fat_percentage
         )
-        kg_data["muscle_kg"] = (
+        body_composition.muscle_kg = (
             body_composition.weight * body_composition.muscle_percentage
         )
-        kg_data["bone_kg"] = (
+        body_composition.bone_kg = (
             body_composition.weight * body_composition.bone_percentage
         )
-        kg_data["water_kg"] = (
+        body_composition.water_kg = (
             body_composition.weight * body_composition.water_percentage
         )
 
-        new_body_composition = BodyCompositionModel(
-            **body_composition.model_dump(),
-            **kg_data,
-        )
+        new_body_composition = BodyCompositionModel(**body_composition.__dict__)
 
         self.session.add(new_body_composition)
         await self.session.commit()

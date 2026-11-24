@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_async_db
+from app.entities.body_measurement import BodyMeasurement
 from app.repositories.body_measurements_repository import (
     BodyMeasurementsRepository,
 )
@@ -35,9 +36,11 @@ async def create_body_measurement_endpoint(
     """
     Create a new body measurement with the provided information.
     """
-    return await BodyMeasurementsRepository(db).create_body_measurement(
-        body_measurement
+    entity = BodyMeasurement(**body_measurement.__dict__)
+    measurement = await BodyMeasurementsRepository(db).create_body_measurement(
+        entity
     )
+    return BodyMeasurementRead(**measurement.__dict__)
 
 
 @router.get(
@@ -58,7 +61,8 @@ async def get_body_measurements_endpoint(
     """
     Retrieve a list of all body measurements.
     """
-    return await BodyMeasurementsRepository(db).get_body_measurements()
+    measurements = await BodyMeasurementsRepository(db).get_body_measurements()
+    return [BodyMeasurementRead(**m.__dict__) for m in measurements]
 
 
 @router.get(
@@ -73,8 +77,7 @@ async def get_body_measurements_endpoint(
     },
 )
 async def get_body_measurement_by_id_endpoint(
-    id: int,
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    id: int, db: Annotated[AsyncSession, Depends(get_async_db)]
 ) -> BodyMeasurementRead:
     """
     Retrieve details of a body measurement by its unique ID.
@@ -88,7 +91,7 @@ async def get_body_measurement_by_id_endpoint(
             status_code=404, detail="Body measurement not found"
         )
 
-    return body_measurement
+    return BodyMeasurementRead(**body_measurement.__dict__)
 
 
 @router.get(
@@ -104,14 +107,18 @@ async def get_body_measurement_by_id_endpoint(
     },
 )
 async def get_body_measurements_by_user_id_endpoint(
-    user_id: int,
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    user_id: int, db: Annotated[AsyncSession, Depends(get_async_db)]
 ) -> list[BodyMeasurementRead]:
     """
     Retrieve a list of body measurements for a specific user by their unique ID.
     """
-    return await BodyMeasurementsRepository(db).get_body_measurement_by_user_id(
-        user_id
+    measurements = await BodyMeasurementsRepository(
+        db
+    ).get_body_measurement_by_user_id(user_id)
+    return (
+        [BodyMeasurementRead(**m.__dict__) for m in measurements]
+        if measurements
+        else []
     )
 
 
@@ -135,11 +142,12 @@ async def update_body_measurement_endpoint(
     """
     Update the details of an existing body measurement by its unique ID.
     """
+    entity = BodyMeasurement(**body_measurement.__dict__)
     try:
         updated_body_measurement = await BodyMeasurementsRepository(
             db
-        ).update_body_measurement(id, body_measurement)
-        return updated_body_measurement
+        ).update_body_measurement(id, entity)
+        return BodyMeasurementRead(**updated_body_measurement.__dict__)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
@@ -155,8 +163,7 @@ async def update_body_measurement_endpoint(
     },
 )
 async def delete_body_measurement_endpoint(
-    id: int,
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    id: int, db: Annotated[AsyncSession, Depends(get_async_db)]
 ) -> None:
     """
     Delete an existing body measurement by its unique ID.

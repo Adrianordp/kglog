@@ -38,7 +38,8 @@ async def create_user_endpoint(
         gender=user.gender,
     )
 
-    return await UserRepository(db).create_user(user_entity)
+    created_user = await UserRepository(db).create_user(user_entity)
+    return UserRead(**created_user.__dict__)
 
 
 @router.get(
@@ -54,7 +55,8 @@ async def get_users_endpoint(
     """
     Retrieve a list of all users in the system.
     """
-    return await UserRepository(db).get_users()
+    users = await UserRepository(db).get_users()
+    return [UserRead(**u.__dict__) for u in users]
 
 
 @router.get(
@@ -81,7 +83,7 @@ async def get_user_by_id_endpoint(
             status_code=404, detail=f"User with id {id} not found"
         )
 
-    return user
+    return UserRead(**user.__dict__)
 
 
 @router.put(
@@ -111,11 +113,16 @@ async def update_user_endpoint(
     user_entity = User(
         username=user.username,
         email=user.email,
-        password_hash=get_password_hash(user.password.get_secret_value()),
+        password_hash=None,
         date_of_birth=user.date_of_birth,
         gender=user.gender,
     )
-    return await UserRepository(db).update_user(id, user_entity)
+    if user.password:
+        user_entity.password_hash = get_password_hash(
+            user.password.get_secret_value()
+        )
+    updated_user = await UserRepository(db).update_user(id, user_entity)
+    return UserRead(**updated_user.__dict__)
 
 
 @router.delete(

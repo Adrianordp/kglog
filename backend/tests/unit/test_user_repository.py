@@ -54,6 +54,7 @@ async def test_repo_get_user_by_id(async_session: AsyncSession):
         gender=Gender.MALE,
     )
     created_user = await UserRepository(async_session).create_user(create_data)
+    assert created_user.id is not None
 
     user = await UserRepository(async_session).get_user_by_id(created_user.id)
 
@@ -71,6 +72,9 @@ async def test_repo_update_user(async_session: AsyncSession):
         gender=Gender.MALE,
     )
     created_user = await UserRepository(async_session).create_user(create_data)
+
+    assert created_user.id is not None
+
     old_password_hash = created_user.password_hash
 
     update_data = User(
@@ -104,6 +108,7 @@ async def test_repo_delete_user(async_session: AsyncSession):
         gender=Gender.MALE,
     )
     created_user = await UserRepository(async_session).create_user(create_data)
+    assert created_user.id is not None
 
     await UserRepository(async_session).delete_user(created_user.id)
 

@@ -4,14 +4,11 @@ import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.entities.body_composition import BodyComposition
 from app.models.body_measurements_model import BodyMeasurementsModel
 from app.models.user_model import Gender, UserModel
 from app.repositories.body_composition_repository import (
     BodyCompositionRepository,
-)
-from app.schemas.body_composition_schema import (
-    BodyCompositionCreate,
-    BodyCompositionUpdate,
 )
 
 
@@ -65,10 +62,10 @@ async def test_repo_create_composition(
     async_session: AsyncSession, setup_user_and_measurements
 ):
     user, measurements = setup_user_and_measurements
-    create_data = BodyCompositionCreate(
+    create_data = BodyComposition(
         id_user=user.id,
         id_measurements=measurements.id,
-        measure_date="2024-01-01T00:00:00",
+        measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         weight=80,
         fat_percentage=0.20,
         muscle_percentage=0.40,
@@ -88,10 +85,10 @@ async def test_repo_create_composition_minimal(
     async_session: AsyncSession, setup_user_and_measurements
 ):
     user, measurements = setup_user_and_measurements
-    create_data = BodyCompositionCreate(
+    create_data = BodyComposition(
         id_user=user.id,
         id_measurements=measurements.id,
-        measure_date="2024-01-01T00:00:00",
+        measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         weight=80,
     )
 
@@ -107,14 +104,15 @@ async def test_repo_create_missing_percentages(
     async_session: AsyncSession, setup_user_and_measurements
 ):
     user, _ = setup_user_and_measurements
-    create_data = BodyCompositionCreate(
+    create_data = BodyComposition(
         id_user=user.id,
-        measure_date="2024-01-01T00:00:00",
+        measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         weight=80,
     )
 
     with pytest.raises(
-        ValueError, match="Insufficient data to create body composition"
+        ValueError,
+        match="Fat percentage must be specified to calculate component kilograms.",
     ):
         await BodyCompositionRepository(async_session).create_body_composition(
             create_data
@@ -126,10 +124,10 @@ async def test_repo_get_all_compositions(
     async_session: AsyncSession, setup_user_and_measurements
 ):
     user, measurements = setup_user_and_measurements
-    create_data = BodyCompositionCreate(
+    create_data = BodyComposition(
         id_user=user.id,
         id_measurements=measurements.id,
-        measure_date="2024-01-01T00:00:00",
+        measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         weight=80,
         fat_percentage=0.20,
         muscle_percentage=0.40,
@@ -153,10 +151,10 @@ async def test_repo_get_composition_by_id(
     async_session: AsyncSession, setup_user_and_measurements
 ):
     user, measurements = setup_user_and_measurements
-    create_data = BodyCompositionCreate(
+    create_data = BodyComposition(
         id_user=user.id,
         id_measurements=measurements.id,
-        measure_date="2024-01-01T00:00:00",
+        measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         weight=80,
         fat_percentage=0.20,
         muscle_percentage=0.40,
@@ -166,6 +164,8 @@ async def test_repo_get_composition_by_id(
     created_composition = await BodyCompositionRepository(
         async_session
     ).create_body_composition(create_data)
+
+    assert created_composition.id is not None
 
     composition = await BodyCompositionRepository(
         async_session
@@ -181,10 +181,10 @@ async def test_repo_get_compositions_by_user_id(
     async_session: AsyncSession, setup_user_and_measurements
 ):
     user, measurements = setup_user_and_measurements
-    create_data = BodyCompositionCreate(
+    create_data = BodyComposition(
         id_user=user.id,
         id_measurements=measurements.id,
-        measure_date="2024-01-01T00:00:00",
+        measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         weight=80,
         fat_percentage=0.20,
         muscle_percentage=0.40,
@@ -207,10 +207,10 @@ async def test_repo_update_composition(
     async_session: AsyncSession, setup_user_and_measurements
 ):
     user, measurements = setup_user_and_measurements
-    create_data = BodyCompositionCreate(
+    create_data = BodyComposition(
         id_user=user.id,
         id_measurements=measurements.id,
-        measure_date="2024-01-01T00:00:00",
+        measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         weight=80,
         fat_percentage=0.20,
         muscle_percentage=0.40,
@@ -220,7 +220,10 @@ async def test_repo_update_composition(
     created_composition = await BodyCompositionRepository(
         async_session
     ).create_body_composition(create_data)
-    update_data = BodyCompositionUpdate(
+
+    assert created_composition.id is not None
+
+    update_data = BodyComposition(
         weight=85,
         fat_percentage=0.22,
         muscle_percentage=0.38,
@@ -247,10 +250,10 @@ async def test_repo_delete_composition(
     async_session: AsyncSession, setup_user_and_measurements
 ):
     user, measurements = setup_user_and_measurements
-    create_data = BodyCompositionCreate(
+    create_data = BodyComposition(
         id_user=user.id,
         id_measurements=measurements.id,
-        measure_date="2024-01-01T00:00:00",
+        measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
         weight=80,
         fat_percentage=0.20,
         muscle_percentage=0.40,
@@ -260,6 +263,7 @@ async def test_repo_delete_composition(
     created_composition = await BodyCompositionRepository(
         async_session
     ).create_body_composition(create_data)
+    assert created_composition.id is not None
 
     await BodyCompositionRepository(async_session).delete_body_composition(
         id=created_composition.id

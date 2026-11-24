@@ -111,7 +111,7 @@ class BodyMeasurementCreate(BodyMeasurementBase):
     }
 
 
-class BodyMeasurementUpdate(BodyMeasurementBase):
+class BodyMeasurementUpdate(BaseModel):
     """
     Schema for updating an existing body measurement.
     """
