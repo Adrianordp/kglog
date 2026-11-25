@@ -1,5 +1,5 @@
 import os
-from datetime import date
+from datetime import date, datetime
 from unittest.mock import AsyncMock
 
 import pytest
@@ -7,11 +7,18 @@ import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.entities.body_measurements import BodyMeasurements
 from app.entities.user import User
 from app.models.base import Base
 from app.models.body_composition_model import BodyCompositionModel
 from app.models.body_measurements_model import BodyMeasurementsModel
 from app.models.user_model import Gender, UserModel
+from app.repositories.body_composition_repository import (
+    BodyCompositionRepository,
+)
+from app.repositories.body_measurements_repository import (
+    BodyMeasurementsRepository,
+)
 from app.repositories.user_repository import UserRepository
 
 TEST_DATABASE_URL = os.getenv(
@@ -138,5 +145,40 @@ async def user() -> User:
 
 
 @pytest.fixture
-def user_repository_mock() -> UserRepository:
+def body_measurements() -> BodyMeasurements:
+    return BodyMeasurements(
+        id_user=1,
+        measure_date=datetime.fromisoformat("2023-01-01"),
+        height=175.0,
+        neck=40.0,
+        neck_to_shoulder=15.0,
+        sleeve=60.0,
+        bust=100.0,
+        left_arm=35.0,
+        right_arm=36.0,
+        waist=80.0,
+        hip=90.0,
+        inseam_to_ankle=80.0,
+        left_leg=50.0,
+        right_leg=51.0,
+        left_calf=35.0,
+        right_calf=36.0,
+        shoulders=45.0,
+        trunk=50.0,
+        pelvis=30.0,
+    )
+
+
+@pytest.fixture
+def user_repository() -> UserRepository:
     return AsyncMock(spec=UserRepository)
+
+
+@pytest.fixture
+def body_measurements_repository() -> BodyMeasurementsRepository:
+    return AsyncMock(spec=BodyMeasurementsRepository)
+
+
+@pytest.fixture
+def body_composition_repository() -> BodyCompositionRepository:
+    return AsyncMock(spec=BodyCompositionRepository)
