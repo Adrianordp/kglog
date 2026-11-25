@@ -30,12 +30,17 @@ class UserServices:
         return await self.repository.get_users()
 
     async def update_user(
-        self, id: int, user_update_dto: UserUpdateDTO
+        self,
+        id: int,
+        user_update_dto: UserUpdateDTO,
+        get_password_hash_func=get_password_hash,
     ) -> User:
         user = user_update_dto.user
         password = user_update_dto.password
         if password:
-            user.password_hash = get_password_hash(password.get_secret_value())
+            user.password_hash = get_password_hash_func(
+                password.get_secret_value()
+            )
         return await self.update_user_db(id, user)
 
     async def update_user_db(self, id: int, user: User) -> User:

@@ -1,14 +1,18 @@
 import os
 from datetime import date
+from unittest.mock import AsyncMock
 
+import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
 
+from app.entities.user import User
 from app.models.base import Base
 from app.models.body_composition_model import BodyCompositionModel
 from app.models.body_measurements_model import BodyMeasurementsModel
 from app.models.user_model import Gender, UserModel
+from app.repositories.user_repository import UserRepository
 
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL", "sqlite+aiosqlite:///:memory:"
@@ -120,3 +124,19 @@ async def setup_composition(
     await async_session.commit()
     await async_session.refresh(composition)
     return user, composition
+
+
+@pytest_asyncio.fixture
+async def user() -> User:
+    return User(
+        username="testuser",
+        password_hash="hash",
+        email="testuser@example.com",
+        date_of_birth=date.fromisoformat("1990-01-01"),
+        gender=Gender.MALE,
+    )
+
+
+@pytest.fixture
+def user_repository_mock() -> UserRepository:
+    return AsyncMock(spec=UserRepository)
