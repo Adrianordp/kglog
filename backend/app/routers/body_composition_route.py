@@ -1,19 +1,22 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.database import get_async_db
-from app.entities.body_composition import BodyComposition
-from app.repositories.body_composition_repository import (
-    BodyCompositionRepository,
+from app.core.dependencies import get_body_composition_service
+from app.core.exceptions import (
+    BodyCompositionNotFoundException,
+    BodyMeasurementsNotFoundException,
+    CannotChangeIdException,
+    CannotSetIdException,
+    UserNotFoundException,
 )
-from app.repositories.user_repository import UserRepository
+from app.entities.body_composition import BodyComposition
 from app.schemas.body_composition_schema import (
     BodyCompositionCreate,
     BodyCompositionRead,
     BodyCompositionUpdate,
 )
+from app.services.body_composition_services import BodyCompositionServices
 
 router = APIRouter(prefix="/body_composition", tags=["body_composition"])
 
@@ -31,15 +34,25 @@ router = APIRouter(prefix="/body_composition", tags=["body_composition"])
     },
 )
 async def create_body_composition_endpoint(
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    service: Annotated[
+        BodyCompositionServices, Depends(get_body_composition_service)
+    ],
     body_composition: BodyCompositionCreate,
 ) -> BodyCompositionRead:
     """
     Create a new body composition with the provided information.
     """
     entity = BodyComposition(**body_composition.__dict__)
-    repository = BodyCompositionRepository(db)
-    composition = await repository.create_body_composition(entity)
+    try:
+        composition = await service.create_body_composition(entity)
+    except CannotSetIdException as err:
+        raise HTTPException(status_code=400, detail=str(err))
+    except CannotChangeIdException as err:
+        raise HTTPException(status_code=400, detail=str(err))
+    except BodyMeasurementsNotFoundException as err:
+        raise HTTPException(status_code=404, detail=str(err))
+    except UserNotFoundException as err:
+        raise HTTPException(status_code=404, detail=str(err))
     return BodyCompositionRead(**composition.__dict__)
 
 
@@ -51,13 +64,14 @@ async def create_body_composition_endpoint(
     response_description="List of body compositions",
 )
 async def get_body_compositions_endpoint(
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    service: Annotated[
+        BodyCompositionServices, Depends(get_body_composition_service)
+    ],
 ) -> list[BodyCompositionRead]:
     """
     Retrieve a list of all body compositions.
     """
-    repository = BodyCompositionRepository(db)
-    compositions = await repository.get_body_compositions()
+    compositions = await service.get_body_compositions()
     return [BodyCompositionRead(**c.__dict__) for c in compositions]
 
 
@@ -73,19 +87,19 @@ async def get_body_compositions_endpoint(
     },
 )
 async def get_body_composition_by_id_endpoint(
-    id: int, db: Annotated[AsyncSession, Depends(get_async_db)]
+    id: int,
+    service: Annotated[
+        BodyCompositionServices, Depends(get_body_composition_service)
+    ],
 ) -> BodyCompositionRead:
     """
     Retrieve details of a specific body composition by its ID.
     """
-    repository = BodyCompositionRepository(db)
-    body_composition = await repository.get_body_composition_by_id(id)
-
+    body_composition = await service.get_body_composition_by_id(id)
     if not body_composition:
         raise HTTPException(
             status_code=404, detail="Body composition not found"
         )
-
     return BodyCompositionRead(**body_composition.__dict__)
 
 
@@ -101,19 +115,19 @@ async def get_body_composition_by_id_endpoint(
     },
 )
 async def get_body_compositions_by_user_id_endpoint(
-    id_user: int, db: Annotated[AsyncSession, Depends(get_async_db)]
+    id_user: int,
+    service: Annotated[
+        BodyCompositionServices, Depends(get_body_composition_service)
+    ],
 ) -> list[BodyCompositionRead]:
     """
     Retrieve a list of body compositions for a specific user.
     """
-    user = await UserRepository(db).get_user_by_id(id_user)
+    try:
+        compositions = await service.get_body_compositions_by_user_id(id_user)
+    except UserNotFoundException as err:
+        raise HTTPException(status_code=404, detail=str(err))
 
-    if not user:
-        raise HTTPException(status_code=404, detail="User not found")
-
-    compositions = await BodyCompositionRepository(
-        db
-    ).get_body_composition_by_user_id(id_user)
     return [BodyCompositionRead(**c.__dict__) for c in compositions]
 
 
@@ -132,23 +146,21 @@ async def get_body_compositions_by_user_id_endpoint(
 async def update_body_composition_endpoint(
     id: int,
     body_composition: BodyCompositionUpdate,
-    db: Annotated[AsyncSession, Depends(get_async_db)],
+    service: Annotated[
+        BodyCompositionServices, Depends(get_body_composition_service)
+    ],
 ) -> BodyCompositionRead:
     """
     Update an existing body composition with the provided information.
     """
-    existing_body_composition = await BodyCompositionRepository(
-        db
-    ).get_body_composition_by_id(id)
-
-    if not existing_body_composition:
-        raise HTTPException(
-            status_code=404, detail="Body composition not found"
+    try:
+        updated_composition = await service.update_body_composition(
+            id, BodyComposition(**body_composition.__dict__)
         )
-
-    updated_composition = await BodyCompositionRepository(
-        db
-    ).update_body_composition(id, BodyComposition(**body_composition.__dict__))
+    except CannotChangeIdException as err:
+        raise HTTPException(status_code=400, detail=str(err))
+    except BodyCompositionNotFoundException as err:
+        raise HTTPException(status_code=404, detail=str(err))
     return BodyCompositionRead(**updated_composition.__dict__)
 
 
@@ -163,12 +175,15 @@ async def update_body_composition_endpoint(
     },
 )
 async def delete_body_composition_endpoint(
-    id: int, db: Annotated[AsyncSession, Depends(get_async_db)]
+    id: int,
+    service: Annotated[
+        BodyCompositionServices, Depends(get_body_composition_service)
+    ],
 ) -> None:
     """
     Delete an existing body composition by its ID.
     """
     try:
-        await BodyCompositionRepository(db).delete_body_composition(id)
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+        await service.delete_body_composition(id)
+    except BodyCompositionNotFoundException as err:
+        raise HTTPException(status_code=404, detail=str(err))

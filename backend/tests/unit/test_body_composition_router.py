@@ -43,6 +43,15 @@ async def test_create_body_composition_endpoint_with_measurements(
         "measure_date": "2023-01-01T00:00:00",
         "id_measurements": measurements.id,
         "weight": 70.0,
+        "fat_percentage": 0.20,
+        "muscle_percentage": 0.40,
+        "bone_percentage": 0.05,
+        "water_percentage": 0.35,
+        "visceral_fat": 0.10 * 70,
+        "fat_kg": 0.20 * 70,
+        "muscle_kg": 0.40 * 70,
+        "bone_kg": 0.05 * 70,
+        "water_kg": 0.35 * 70,
     }
     response = await async_client.post(
         "/body_composition/", json=body_composition_data
@@ -81,6 +90,10 @@ async def test_create_body_composition_endpoint_without_measurements(
         "bone_percentage": 0.05,
         "water_percentage": 0.35,
         "visceral_fat": 10.0,
+        "fat_kg": 0.20 * 70,
+        "muscle_kg": 0.40 * 70,
+        "bone_kg": 0.05 * 70,
+        "water_kg": 0.35 * 70,
     }
     response = await async_client.post(
         "/body_composition/", json=body_composition_data

@@ -58,6 +58,26 @@ class BodyCompositionCreate(BodyCompositionBase):
         gt=0.0,
         lt=1.0,
     )
+    fat_kg: float | None = Field(
+        None,
+        description="Fat mass in kilograms (calculated based on weight and fat percentage)",
+        ge=0.0,
+    )
+    muscle_kg: float | None = Field(
+        None,
+        description="Muscle mass in kilograms (calculated based on weight and muscle percentage)",
+        ge=0.0,
+    )
+    bone_kg: float | None = Field(
+        None,
+        description="Bone mass in kilograms (calculated based on weight and bone percentage)",
+        ge=0.0,
+    )
+    water_kg: float | None = Field(
+        None,
+        description="Water mass in kilograms (calculated based on weight and water percentage)",
+        ge=0.0,
+    )
     muscle_percentage: float | None = Field(
         None,
         description="Muscle mass percentage as a decimal (e.g., 0.40 for 40%)",
@@ -142,6 +162,26 @@ class BodyCompositionUpdate(BaseModel):
     visceral_fat: float | None = Field(
         None,
         description="Visceral fat level in cm² (calculated based on weight and fat percentage)",
+        ge=0.0,
+    )
+    fat_kg: float | None = Field(
+        None,
+        description="Fat mass in kilograms (calculated based on weight and fat percentage)",
+        ge=0.0,
+    )
+    muscle_kg: float | None = Field(
+        None,
+        description="Muscle mass in kilograms (calculated based on weight and muscle percentage)",
+        ge=0.0,
+    )
+    bone_kg: float | None = Field(
+        None,
+        description="Bone mass in kilograms (calculated based on weight and bone percentage)",
+        ge=0.0,
+    )
+    water_kg: float | None = Field(
+        None,
+        description="Water mass in kilograms (calculated based on weight and water percentage)",
         ge=0.0,
     )
     is_fat_estimated: bool | None = Field(

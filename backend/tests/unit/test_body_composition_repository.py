@@ -71,52 +71,17 @@ async def test_repo_create_composition(
         muscle_percentage=0.40,
         bone_percentage=0.05,
         water_percentage=0.35,
+        water_kg=0.35 * 80,  # Assuming weight is 80
+        bone_kg=0.05 * 80,
+        muscle_kg=0.40 * 80,
+        fat_kg=0.20 * 80,
+        visceral_fat=0.10 * 80,  # Assuming visceral fat is 10% of weight
     )
-
     created_measurement = await BodyCompositionRepository(
         async_session
     ).create_body_composition(create_data)
 
     assert created_measurement.id is not None
-
-
-@pytest.mark.asyncio
-async def test_repo_create_composition_minimal(
-    async_session: AsyncSession, setup_user_and_measurements
-):
-    user, measurements = setup_user_and_measurements
-    create_data = BodyComposition(
-        id_user=user.id,
-        id_measurements=measurements.id,
-        measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
-        weight=80,
-    )
-
-    created_measurement = await BodyCompositionRepository(
-        async_session
-    ).create_body_composition(create_data)
-
-    assert created_measurement.id is not None
-
-
-@pytest.mark.asyncio
-async def test_repo_create_missing_percentages(
-    async_session: AsyncSession, setup_user_and_measurements
-):
-    user, _ = setup_user_and_measurements
-    create_data = BodyComposition(
-        id_user=user.id,
-        measure_date=datetime.fromisoformat("2024-01-01T00:00:00"),
-        weight=80,
-    )
-
-    with pytest.raises(
-        ValueError,
-        match="Fat percentage must be specified to calculate component kilograms.",
-    ):
-        await BodyCompositionRepository(async_session).create_body_composition(
-            create_data
-        )
 
 
 @pytest.mark.asyncio
@@ -133,6 +98,11 @@ async def test_repo_get_all_compositions(
         muscle_percentage=0.40,
         bone_percentage=0.05,
         water_percentage=0.35,
+        water_kg=0.35 * 80,
+        bone_kg=0.05 * 80,
+        muscle_kg=0.40 * 80,
+        fat_kg=0.20 * 80,
+        visceral_fat=0.10 * 80,
     )
     await BodyCompositionRepository(async_session).create_body_composition(
         create_data
@@ -160,6 +130,11 @@ async def test_repo_get_composition_by_id(
         muscle_percentage=0.40,
         bone_percentage=0.05,
         water_percentage=0.35,
+        water_kg=0.35 * 80,
+        bone_kg=0.05 * 80,
+        muscle_kg=0.40 * 80,
+        fat_kg=0.20 * 80,
+        visceral_fat=0.10 * 80,
     )
     created_composition = await BodyCompositionRepository(
         async_session
@@ -190,6 +165,11 @@ async def test_repo_get_compositions_by_user_id(
         muscle_percentage=0.40,
         bone_percentage=0.05,
         water_percentage=0.35,
+        water_kg=0.35 * 80,
+        bone_kg=0.05 * 80,
+        muscle_kg=0.40 * 80,
+        fat_kg=0.20 * 80,
+        visceral_fat=0.10 * 80,
     )
     await BodyCompositionRepository(async_session).create_body_composition(
         create_data
@@ -216,6 +196,11 @@ async def test_repo_update_composition(
         muscle_percentage=0.40,
         bone_percentage=0.05,
         water_percentage=0.35,
+        water_kg=0.35 * 80,
+        bone_kg=0.05 * 80,
+        muscle_kg=0.40 * 80,
+        fat_kg=0.20 * 80,
+        visceral_fat=0.10 * 80,
     )
     created_composition = await BodyCompositionRepository(
         async_session
@@ -234,8 +219,7 @@ async def test_repo_update_composition(
     updated_composition = await BodyCompositionRepository(
         async_session
     ).update_body_composition(
-        id=created_composition.id,
-        body_composition=update_data,
+        id=created_composition.id, body_composition=update_data
     )
 
     assert updated_composition.weight == 85
@@ -259,6 +243,11 @@ async def test_repo_delete_composition(
         muscle_percentage=0.40,
         bone_percentage=0.05,
         water_percentage=0.35,
+        water_kg=0.35 * 80,
+        bone_kg=0.05 * 80,
+        muscle_kg=0.40 * 80,
+        fat_kg=0.20 * 80,
+        visceral_fat=0.10 * 80,
     )
     created_composition = await BodyCompositionRepository(
         async_session
