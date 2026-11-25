@@ -43,7 +43,7 @@ class BodyMeasurementsServices:
             raise BodyMeasurementsNotFoundException(
                 f"Body measurement with id {id} does not exist"
             )
-        return await self.repository.delete_body_measurement(id)
+        await self.repository.delete_body_measurement(id)
 
     async def get_body_measurement_by_id(
         self, id: int
@@ -53,7 +53,7 @@ class BodyMeasurementsServices:
     async def get_body_measurement_by_user_id(
         self, id_user: int
     ) -> list[BodyMeasurements] | None:
-        if not await self.user_repository.get_user_by_id(id_user):
+        if await self.user_repository.get_user_by_id(id_user) is None:
             raise UserNotFoundException(
                 f"User with id {id_user} does not exist"
             )
