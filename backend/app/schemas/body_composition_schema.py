@@ -16,24 +16,24 @@ class BodyCompositionBase(BaseModel):
         ..., description="Date of measurement in YYYY-MM-DDTHH:MM:SS format"
     )
     weight: float = Field(..., description="Weight in kilograms", gt=0.0)
-    is_fat_estimated: bool = Field(
-        True,
+    is_fat_estimated: bool | None = Field(
+        None,
         description="Indicates if the fat percentage is estimated (true) or measured (false)",
     )
-    is_muscle_estimated: bool = Field(
-        True,
+    is_muscle_estimated: bool | None = Field(
+        None,
         description="Indicates if the muscle percentage is estimated (true) or measured (false)",
     )
-    is_bone_estimated: bool = Field(
-        True,
+    is_bone_estimated: bool | None = Field(
+        None,
         description="Indicates if the bone percentage is estimated (true) or measured (false)",
     )
-    is_water_estimated: bool = Field(
-        True,
+    is_water_estimated: bool | None = Field(
+        None,
         description="Indicates if the water percentage is estimated (true) or measured (false)",
     )
-    is_visceral_fat_estimated: bool = Field(
-        True,
+    is_visceral_fat_estimated: bool | None = Field(
+        None,
         description="Indicates if the visceral fat level is estimated (true) or measured (false)",
     )
 
@@ -242,39 +242,39 @@ class BodyCompositionRead(BodyCompositionBase):
         description="ID of the measurements used for estimation, if applicable",
     )
 
-    fat_percentage: float = Field(
+    fat_percentage: float | None = Field(
         ...,
         description="Body fat percentage as a decimal (e.g., 0.15 for 15%)",
     )
-    fat_kg: float = Field(
+    fat_kg: float | None = Field(
         ...,
         description="Calculated fat mass in kilograms (weight * fat_percentage)",
     )
-    muscle_percentage: float = Field(
+    muscle_percentage: float | None = Field(
         ...,
         description="Muscle mass percentage as a decimal (e.g., 0.40 for 40%)",
     )
-    muscle_kg: float = Field(
+    muscle_kg: float | None = Field(
         ...,
         description="Calculated muscle mass in kilograms (weight * muscle_percentage)",
     )
-    bone_percentage: float = Field(
+    bone_percentage: float | None = Field(
         ...,
         description="Bone mass percentage as a decimal (e.g., 0.05 for 5%)",
     )
-    bone_kg: float = Field(
+    bone_kg: float | None = Field(
         ...,
         description="Calculated bone mass in kilograms (weight * bone_percentage)",
     )
-    water_percentage: float = Field(
+    water_percentage: float | None = Field(
         ...,
         description="Water percentage as a decimal (e.g., 0.60 for 60%)",
     )
-    water_kg: float = Field(
+    water_kg: float | None = Field(
         ...,
         description="Calculated water mass in kilograms (weight * water_percentage)",
     )
-    visceral_fat: float = Field(
+    visceral_fat: float | None = Field(
         ...,
         description="Visceral fat level in cm² (calculated based on weight and fat percentage)",
     )

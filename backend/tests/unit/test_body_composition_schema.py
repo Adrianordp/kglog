@@ -77,11 +77,11 @@ def test_body_composition_create_minimal():
     assert body_composition_create.bone_percentage is None
     assert body_composition_create.water_percentage is None
     assert body_composition_create.visceral_fat is None
-    assert body_composition_create.is_fat_estimated is True
-    assert body_composition_create.is_muscle_estimated is True
-    assert body_composition_create.is_bone_estimated is True
-    assert body_composition_create.is_water_estimated is True
-    assert body_composition_create.is_visceral_fat_estimated is True
+    assert body_composition_create.is_fat_estimated is None
+    assert body_composition_create.is_muscle_estimated is None
+    assert body_composition_create.is_bone_estimated is None
+    assert body_composition_create.is_water_estimated is None
+    assert body_composition_create.is_visceral_fat_estimated is None
 
 
 def test_body_composition_read():

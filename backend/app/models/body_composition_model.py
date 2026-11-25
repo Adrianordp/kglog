@@ -41,26 +41,27 @@ class BodyCompositionModel(Base):
         ForeignKey("users.id", ondelete="CASCADE")
     )
     id_measurements: Mapped[int | None] = mapped_column(
-        ForeignKey("body_measurements.id", ondelete="SET NULL"), nullable=True
+        ForeignKey("body_measurements.id", ondelete="SET NULL")
     )
 
     measure_date: Mapped[datetime] = mapped_column(DateTime)
     weight: Mapped[float] = mapped_column(Float)
-    fat_percentage: Mapped[float] = mapped_column(Float)
-    fat_kg: Mapped[float] = mapped_column(Float)
-    muscle_percentage: Mapped[float] = mapped_column(Float)
-    muscle_kg: Mapped[float] = mapped_column(Float)
-    bone_percentage: Mapped[float] = mapped_column(Float)
-    bone_kg: Mapped[float] = mapped_column(Float)
-    water_percentage: Mapped[float] = mapped_column(Float)
-    water_kg: Mapped[float] = mapped_column(Float)
-    visceral_fat: Mapped[float] = mapped_column(Float)
 
-    is_fat_estimated: Mapped[bool] = mapped_column(default=True)
-    is_muscle_estimated: Mapped[bool] = mapped_column(default=True)
-    is_bone_estimated: Mapped[bool] = mapped_column(default=True)
-    is_water_estimated: Mapped[bool] = mapped_column(default=True)
-    is_visceral_fat_estimated: Mapped[bool] = mapped_column(default=True)
+    fat_percentage: Mapped[float | None] = mapped_column(Float)
+    fat_kg: Mapped[float | None] = mapped_column(Float)
+    muscle_percentage: Mapped[float | None] = mapped_column(Float)
+    muscle_kg: Mapped[float | None] = mapped_column(Float)
+    bone_percentage: Mapped[float | None] = mapped_column(Float)
+    bone_kg: Mapped[float | None] = mapped_column(Float)
+    water_percentage: Mapped[float | None] = mapped_column(Float)
+    water_kg: Mapped[float | None] = mapped_column(Float)
+    visceral_fat: Mapped[float | None] = mapped_column(Float)
+
+    is_fat_estimated: Mapped[bool | None] = mapped_column(default=None)
+    is_muscle_estimated: Mapped[bool | None] = mapped_column(default=None)
+    is_bone_estimated: Mapped[bool | None] = mapped_column(default=None)
+    is_water_estimated: Mapped[bool | None] = mapped_column(default=None)
+    is_visceral_fat_estimated: Mapped[bool | None] = mapped_column(default=None)
 
     user: Mapped["UserModel"] = relationship(
         "UserModel", back_populates="body_compositions"
