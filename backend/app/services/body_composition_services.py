@@ -171,11 +171,15 @@ class BodyCompositionServices:
         bms_db = await self.bm_repository.get_body_measurement_by_user_id(
             body_composition.id_user
         )
-        if not bms_db:
+        if len(bms_db) == 0:
             raise BodyMeasurementsNotFoundException(
                 f"No body measurements found for user with ID {body_composition.id_user}"
             )
         bm_db = bms_db[-1]
+        if bm_db.id is None:
+            raise BodyMeasurementsNotFoundException(
+                f"Body measurements with ID {bm_db.id} not found"
+            )
         body_composition.id_measurements = bm_db.id
         return await self.estimate_body_composition_given_measurements(
             body_composition
