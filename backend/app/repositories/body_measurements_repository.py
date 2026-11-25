@@ -39,7 +39,7 @@ class BodyMeasurementsRepository:
 
     async def get_body_measurement_by_user_id(
         self, id_user: int
-    ) -> list[BodyMeasurements] | None:
+    ) -> list[BodyMeasurements]:
         """
         Get body measurements by user ID.
         """
@@ -49,7 +49,7 @@ class BodyMeasurementsRepository:
         query = await self.session.execute(stmt)
         result = query.scalars().all()
 
-        return [r.to_entity() for r in result] if result else None
+        return [r.to_entity() for r in result]
 
     async def create_body_measurement(
         self, body_measurement: BodyMeasurements
@@ -58,7 +58,7 @@ class BodyMeasurementsRepository:
         Create a new body measurement.
         """
         new_body_measurement = BodyMeasurementsModel(
-            **body_measurement.__dict__,
+            **body_measurement.__dict__
         )
         self.session.add(new_body_measurement)
         await self.session.commit()
@@ -86,7 +86,7 @@ class BodyMeasurementsRepository:
         )
         query = await self.session.execute(stmt)
         result = query.scalar_one_or_none()
-        if not result:
+        if result is None:
             raise ValueError(f"Body measurement with id {id} not found")
         await self.session.commit()
 
