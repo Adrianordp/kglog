@@ -82,8 +82,8 @@ def test_user_create_invalid_email():
     try:
         UserCreate(**data)
         assert False, "Expected ValueError for invalid email"
-    except ValueError as e:
-        assert "value is not a valid email address" in str(e)
+    except ValueError as err:
+        assert "value is not a valid email address" in str(err)
 
 
 def test_user_update_invalid_email():
@@ -94,8 +94,8 @@ def test_user_update_invalid_email():
     try:
         UserUpdate(**data)
         assert False, "Expected ValueError for invalid email"
-    except ValueError as e:
-        assert "value is not a valid email address" in str(e)
+    except ValueError as err:
+        assert "value is not a valid email address" in str(err)
 
 
 def test_user_create_invalid_gender():
@@ -110,8 +110,8 @@ def test_user_create_invalid_gender():
     try:
         UserCreate(**data)
         assert False, "Expected ValueError for invalid gender"
-    except ValueError as e:
-        assert "Input should be 'MALE', 'FEMALE' or 'OTHER'" in str(e)
+    except ValueError as err:
+        assert "Input should be 'MALE', 'FEMALE' or 'OTHER'" in str(err)
 
 
 def test_user_update_invalid_gender():
@@ -122,8 +122,8 @@ def test_user_update_invalid_gender():
     try:
         UserUpdate(**data)
         assert False, "Expected ValueError for invalid gender"
-    except ValueError as e:
-        assert "Input should be 'MALE', 'FEMALE' or 'OTHER'" in str(e)
+    except ValueError as err:
+        assert "Input should be 'MALE', 'FEMALE' or 'OTHER'" in str(err)
 
 
 def test_user_create_invalid_date_of_birth():
@@ -138,8 +138,8 @@ def test_user_create_invalid_date_of_birth():
     try:
         UserCreate(**data)
         assert False, "Expected ValueError for invalid date format"
-    except ValueError as e:
-        assert "Input should be a valid date" in str(e)
+    except ValueError as err:
+        assert "Input should be a valid date" in str(err)
 
 
 def test_user_update_invalid_date_of_birth():
@@ -150,5 +150,5 @@ def test_user_update_invalid_date_of_birth():
     try:
         UserUpdate(**data)
         assert False, "Expected ValueError for invalid date format"
-    except ValueError as e:
-        assert "Input should be a valid date" in str(e)
+    except ValueError as err:
+        assert "Input should be a valid date" in str(err)

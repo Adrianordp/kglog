@@ -202,7 +202,9 @@ class BodyCompositionServices:
             )
 
         if body_measurements.id_user is None:
-            raise ValueError("User ID in body measurements must be provided")
+            raise UserNotFoundException(
+                "User ID in body measurements must be provided"
+            )
 
         user_db = await self.user_repository.get_user_by_id(
             body_measurements.id_user
@@ -231,8 +233,8 @@ class BodyCompositionServices:
             visceral_fat = await visceral_fat_formula(
                 user_db, body_measurements, age
             )
-        except ValueError as e:
-            print(f"Error calculating visceral fat: {e}")
+        except ValueError as err:
+            print(f"Error calculating visceral fat: {err}")
 
         fat_percentage = None
         fat_kg = None
@@ -241,8 +243,8 @@ class BodyCompositionServices:
                 user_db, body_measurements
             )
             fat_kg = body_composition.weight * fat_percentage / 100
-        except ValueError as e:
-            print(f"Error calculating fat percentage: {e}")
+        except ValueError as err:
+            print(f"Error calculating fat percentage: {err}")
 
         water_percentage = None
         water_kg = None
@@ -251,8 +253,8 @@ class BodyCompositionServices:
                 user_db, body_measurements, age, body_composition.weight
             )
             water_kg = body_composition.weight * water_percentage / 100
-        except ValueError as e:
-            print(f"Error calculating water percentage: {e}")
+        except ValueError as err:
+            print(f"Error calculating water percentage: {err}")
 
         bone_percentage = None
         bone_kg = None
@@ -261,8 +263,8 @@ class BodyCompositionServices:
                 user_db, body_measurements, age, body_composition.weight
             )
             bone_kg = body_composition.weight * bone_percentage / 100
-        except ValueError as e:
-            print(f"Error calculating bone percentage: {e}")
+        except ValueError as err:
+            print(f"Error calculating bone percentage: {err}")
 
         muscle_percentage = None
         muscle_kg = None
@@ -271,8 +273,8 @@ class BodyCompositionServices:
                 user_db, body_measurements, age, body_composition.weight
             )
             muscle_kg = body_composition.weight * muscle_percentage / 100
-        except ValueError as e:
-            print(f"Error calculating muscle percentage: {e}")
+        except ValueError as err:
+            print(f"Error calculating muscle percentage: {err}")
 
         body_composition = BodyComposition(
             id_user=body_measurements.id_user,

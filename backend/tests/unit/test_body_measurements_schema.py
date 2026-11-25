@@ -177,8 +177,8 @@ def test_body_measurement_create_invalid_measure_date():
     try:
         BodyMeasurementCreate(**data)
         assert False, "Expected ValueError for invalid date format"
-    except ValueError as e:
-        assert "Input should be a valid date" in str(e)
+    except ValueError as err:
+        assert "Input should be a valid date" in str(err)
 
 
 def test_body_measurement_update_invalid_measure_date():
@@ -189,8 +189,8 @@ def test_body_measurement_update_invalid_measure_date():
     try:
         BodyMeasurementUpdate(**data)
         assert False, "Expected ValueError for invalid date format"
-    except ValueError as e:
-        assert "Input should be a valid date" in str(e)
+    except ValueError as err:
+        assert "Input should be a valid date" in str(err)
 
 
 def test_body_measurement_create_invalid_height():
@@ -219,8 +219,8 @@ def test_body_measurement_create_invalid_height():
     try:
         BodyMeasurementCreate(**data)
         assert False, "Expected ValueError for invalid height"
-    except ValueError as e:
-        assert str(e).count("Input should be greater than 0") == 17
+    except ValueError as err:
+        assert str(err).count("Input should be greater than 0") == 17
 
 
 def test_body_measurement_update_invalid_height():
@@ -248,5 +248,5 @@ def test_body_measurement_update_invalid_height():
     try:
         BodyMeasurementUpdate(**data)
         assert False, "Expected ValueError for invalid height"
-    except ValueError as e:
-        assert str(e).count("Input should be greater than 0") == 17
+    except ValueError as err:
+        assert str(err).count("Input should be greater than 0") == 17

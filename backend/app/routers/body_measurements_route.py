@@ -46,10 +46,10 @@ async def create_body_measurement_endpoint(
         measurement = await body_measurements_service.create_body_measurement(
             entity
         )
-    except CannotSetIdException as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except UserNotFoundException as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    except CannotSetIdException as err:
+        raise HTTPException(status_code=400, detail=str(err))
+    except UserNotFoundException as err:
+        raise HTTPException(status_code=404, detail=str(err))
     return BodyMeasurementRead(**measurement.__dict__)
 
 
@@ -137,8 +137,8 @@ async def get_body_measurements_by_user_id_endpoint(
                 user_id
             )
         )
-    except UserNotFoundException as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    except UserNotFoundException as err:
+        raise HTTPException(status_code=404, detail=str(err))
     return (
         [BodyMeasurementRead(**m.__dict__) for m in measurements]
         if measurements
@@ -174,10 +174,10 @@ async def update_body_measurement_endpoint(
             await body_measurements_service.update_body_measurement(id, entity)
         )
         return BodyMeasurementRead(**updated_body_measurement.__dict__)
-    except BodyMeasurementsNotFoundException as e:
-        raise HTTPException(status_code=404, detail=str(e))
-    except CannotChangeIdException as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    except BodyMeasurementsNotFoundException as err:
+        raise HTTPException(status_code=404, detail=str(err))
+    except CannotChangeIdException as err:
+        raise HTTPException(status_code=400, detail=str(err))
 
 
 @router.delete(
@@ -201,5 +201,5 @@ async def delete_body_measurement_endpoint(
     """
     try:
         await body_measurements_service.delete_body_measurement(id)
-    except BodyMeasurementsNotFoundException as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    except BodyMeasurementsNotFoundException as err:
+        raise HTTPException(status_code=404, detail=str(err))

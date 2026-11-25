@@ -45,8 +45,10 @@ async def create_user_endpoint(
     )
     try:
         created_user = await user_service.create_user(user_entity)
-    except CannotSetIdException as e:
-        raise HTTPException(status_code=400, detail=f"Error creating user: {e}")
+    except CannotSetIdException as err:
+        raise HTTPException(
+            status_code=400, detail=f"Error creating user: {err}"
+        )
     return UserRead(**created_user.__dict__)
 
 
@@ -129,10 +131,10 @@ async def update_user_endpoint(
 
     try:
         updated_user = await user_service.update_user(id, user_update_dto)
-    except CannotChangeIdException as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except UserNotFoundException as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    except CannotChangeIdException as err:
+        raise HTTPException(status_code=400, detail=str(err))
+    except UserNotFoundException as err:
+        raise HTTPException(status_code=404, detail=str(err))
 
     return UserRead(**updated_user.__dict__)
 
@@ -155,5 +157,5 @@ async def delete_user_endpoint(
     """
     try:
         await user_service.delete_user(id)
-    except UserNotFoundException as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    except UserNotFoundException as err:
+        raise HTTPException(status_code=404, detail=str(err))

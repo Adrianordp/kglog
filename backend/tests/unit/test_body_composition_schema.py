@@ -206,8 +206,8 @@ def test_body_composition_create_invalid_measure_date():
     try:
         BodyCompositionCreate(**data)
         assert False, "Expected ValueError for invalid measure_date"
-    except ValueError as e:
-        assert "Input should be a valid date" in str(e)
+    except ValueError as err:
+        assert "Input should be a valid date" in str(err)
 
 
 def test_body_composition_update_invalid_measure_date():
@@ -218,8 +218,8 @@ def test_body_composition_update_invalid_measure_date():
     try:
         BodyCompositionUpdate(**data)
         assert False, "Expected ValueError for invalid measure_date"
-    except ValueError as e:
-        assert "Input should be a valid date" in str(e)
+    except ValueError as err:
+        assert "Input should be a valid date" in str(err)
 
 
 def test_body_composition_create_invalid_high_percentage():
@@ -243,8 +243,8 @@ def test_body_composition_create_invalid_high_percentage():
     try:
         BodyCompositionCreate(**data)
         assert False, "Expected ValueError for invalid fat_percentage"
-    except ValueError as e:
-        assert str(e).count("Input should be less than 1") == 4
+    except ValueError as err:
+        assert str(err).count("Input should be less than 1") == 4
 
 
 def test_body_composition_update_invalid_high_percentage():
@@ -258,8 +258,8 @@ def test_body_composition_update_invalid_high_percentage():
     try:
         BodyCompositionUpdate(**data)
         assert False, "Expected ValueError for invalid fat_percentage"
-    except ValueError as e:
-        assert str(e).count("Input should be less than 1") == 4
+    except ValueError as err:
+        assert str(err).count("Input should be less than 1") == 4
 
 
 def test_body_composition_create_invalid_low_percentage():
@@ -283,8 +283,8 @@ def test_body_composition_create_invalid_low_percentage():
     try:
         BodyCompositionCreate(**data)
         assert False, "Expected ValueError for invalid fat_percentage"
-    except ValueError as e:
-        assert str(e).count("Input should be greater than 0") == 4
+    except ValueError as err:
+        assert str(err).count("Input should be greater than 0") == 4
 
 
 def test_body_composition_update_invalid_low_percentage():
@@ -298,8 +298,8 @@ def test_body_composition_update_invalid_low_percentage():
     try:
         BodyCompositionUpdate(**data)
         assert False, "Expected ValueError for invalid fat_percentage"
-    except ValueError as e:
-        assert str(e).count("Input should be greater than 0") == 4
+    except ValueError as err:
+        assert str(err).count("Input should be greater than 0") == 4
 
 
 def test_body_composition_create_invalid_weight():
@@ -323,8 +323,8 @@ def test_body_composition_create_invalid_weight():
     try:
         BodyCompositionCreate(**data)
         assert False, "Expected ValueError for invalid weight"
-    except ValueError as e:
-        assert "Input should be greater than 0" in str(e)
+    except ValueError as err:
+        assert "Input should be greater than 0" in str(err)
 
 
 def test_body_composition_update_invalid_weight():
@@ -335,8 +335,8 @@ def test_body_composition_update_invalid_weight():
     try:
         BodyCompositionUpdate(**data)
         assert False, "Expected ValueError for invalid weight"
-    except ValueError as e:
-        assert "Input should be greater than 0" in str(e)
+    except ValueError as err:
+        assert "Input should be greater than 0" in str(err)
 
 
 def test_body_composition_create_invalid_visceral_fat():
@@ -360,8 +360,8 @@ def test_body_composition_create_invalid_visceral_fat():
     try:
         BodyCompositionCreate(**data)
         assert False, "Expected ValueError for invalid visceral_fat"
-    except ValueError as e:
-        assert "Input should be greater than or equal to 0" in str(e)
+    except ValueError as err:
+        assert "Input should be greater than or equal to 0" in str(err)
 
 
 def test_body_composition_update_invalid_visceral_fat():
@@ -372,5 +372,5 @@ def test_body_composition_update_invalid_visceral_fat():
     try:
         BodyCompositionUpdate(**data)
         assert False, "Expected ValueError for invalid visceral_fat"
-    except ValueError as e:
-        assert "Input should be greater than or equal to 0" in str(e)
+    except ValueError as err:
+        assert "Input should be greater than or equal to 0" in str(err)
