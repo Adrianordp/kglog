@@ -66,7 +66,9 @@ class BodyCompositionRepository:
         """
         Get all body compositions.
         """
-        stmt = select(BodyCompositionModel)
+        stmt = select(BodyCompositionModel).order_by(
+            BodyCompositionModel.measure_date
+        )
         query = await self.session.execute(stmt)
         result = query.scalars().all()
 
