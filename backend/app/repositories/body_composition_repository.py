@@ -13,17 +13,26 @@ class BodyCompositionRepository:
     def __init__(self, session: AsyncSession):
         self.session = session
 
-    async def get_body_compositions(
-        self,
-    ) -> list[BodyComposition]:
+    async def create_body_composition(
+        self, body_composition: BodyComposition
+    ) -> BodyComposition:
         """
-        Get all body compositions.
+        Create a new body composition.
         """
-        stmt = select(BodyCompositionModel)
-        query = await self.session.execute(stmt)
-        result = query.scalars().all()
+        new_body_composition = BodyCompositionModel(**body_composition.__dict__)
+        self.session.add(new_body_composition)
+        await self.session.commit()
+        await self.session.refresh(new_body_composition)
 
-        return [bc.to_entity() for bc in result]
+        return new_body_composition.to_entity()
+
+    async def delete_body_composition(self, id: int) -> None:
+        """
+        Delete a body composition by ID.
+        """
+        stmt = delete(BodyCompositionModel).where(BodyCompositionModel.id == id)
+        await self.session.execute(stmt)
+        await self.session.commit()
 
     async def get_body_composition_by_id(
         self, id: int
@@ -51,18 +60,17 @@ class BodyCompositionRepository:
 
         return [bc.to_entity() for bc in result]
 
-    async def create_body_composition(
-        self, body_composition: BodyComposition
-    ) -> BodyComposition:
+    async def get_body_compositions(
+        self,
+    ) -> list[BodyComposition]:
         """
-        Create a new body composition.
+        Get all body compositions.
         """
-        new_body_composition = BodyCompositionModel(**body_composition.__dict__)
-        self.session.add(new_body_composition)
-        await self.session.commit()
-        await self.session.refresh(new_body_composition)
+        stmt = select(BodyCompositionModel)
+        query = await self.session.execute(stmt)
+        result = query.scalars().all()
 
-        return new_body_composition.to_entity()
+        return [bc.to_entity() for bc in result]
 
     async def update_body_composition(
         self, id: int, body_composition: BodyComposition
@@ -88,11 +96,3 @@ class BodyCompositionRepository:
             raise ValueError(f"Body composition with ID {id} not found")
         await self.session.commit()
         return result.to_entity()
-
-    async def delete_body_composition(self, id: int) -> None:
-        """
-        Delete a body composition by ID.
-        """
-        stmt = delete(BodyCompositionModel).where(BodyCompositionModel.id == id)
-        await self.session.execute(stmt)
-        await self.session.commit()
