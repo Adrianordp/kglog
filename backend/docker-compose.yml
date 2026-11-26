@@ -14,7 +14,7 @@ services:
       - db
     networks:
       - kglog_shared
-    user: "${UID}:${GID}" # Run as the same user as host
+    user: "${UID}:${GID}"
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:8001/health" ]
       interval: 30s
