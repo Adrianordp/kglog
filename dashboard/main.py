@@ -42,7 +42,9 @@ def get_body_measurements(user_id) -> list[BodyMeasurements] | None:
     response = httpx.get(url)
 
     if response.status_code == 200:
-        return [BodyMeasurements(**measurement) for measurement in response.json()]
+        return [
+            BodyMeasurements(**measurement) for measurement in response.json()
+        ]
     else:
         st.error(
             f"Failed to fetch body measurements for user {user_id}: {response.status_code}"
@@ -55,7 +57,9 @@ def get_body_composition(user_id) -> list[BodyComposition] | None:
     response = httpx.get(url)
 
     if response.status_code == 200:
-        return [BodyComposition(**composition) for composition in response.json()]
+        return [
+            BodyComposition(**composition) for composition in response.json()
+        ]
     else:
         st.error(
             f"Failed to fetch body composition for user {user_id}: {response.status_code}"
@@ -74,7 +78,9 @@ st.markdown("## First user")
 st.json(first_user.__dict__)
 
 st.markdown("## Last Body Measurements")
-last_measurement = first_user_measurements[-1] if first_user_measurements else None
+last_measurement = (
+    first_user_measurements[-1] if first_user_measurements else None
+)
 
 if last_measurement:
     st.json(last_measurement.__dict__)
@@ -82,7 +88,9 @@ else:
     st.write("No body measurements found for the first user.")
 
 st.markdown("## Last Body Composition")
-last_composition = first_user_composition[-1] if first_user_composition else None
+last_composition = (
+    first_user_composition[-1] if first_user_composition else None
+)
 
 if last_composition:
     st.json(last_composition.__dict__)
@@ -98,24 +106,40 @@ if last_measurement:
         height = st.number_input("Height (cm)", value=last_measurement.height)
         neck = st.number_input("Neck (cm)", value=last_measurement.neck)
         neck_to_shoulder = st.number_input(
-            "Neck to shoulder length (cm)", value=last_measurement.neck_to_shoulder
+            "Neck to shoulder length (cm)",
+            value=last_measurement.neck_to_shoulder,
         )
-        sleeve = st.number_input("Sleeve length (cm)", value=last_measurement.sleeve)
+        sleeve = st.number_input(
+            "Sleeve length (cm)", value=last_measurement.sleeve
+        )
         bust = st.number_input("Bust (cm)", value=last_measurement.bust)
-        left_arm = st.number_input("Left arm (cm)", value=last_measurement.left_arm)
-        right_arm = st.number_input("Right arm (cm)", value=last_measurement.right_arm)
+        left_arm = st.number_input(
+            "Left arm (cm)", value=last_measurement.left_arm
+        )
+        right_arm = st.number_input(
+            "Right arm (cm)", value=last_measurement.right_arm
+        )
         waist = st.number_input("Waist (cm)", value=last_measurement.waist)
         hip = st.number_input("Hip (cm)", value=last_measurement.hip)
         inseam_to_ankle = st.number_input(
-            "Inseam to ankle length (cm)", value=last_measurement.inseam_to_ankle
+            "Inseam to ankle length (cm)",
+            value=last_measurement.inseam_to_ankle,
         )
-        left_leg = st.number_input("Left leg (cm)", value=last_measurement.left_leg)
-        right_leg = st.number_input("Right leg (cm)", value=last_measurement.right_leg)
-        left_calf = st.number_input("Left calf (cm)", value=last_measurement.left_calf)
+        left_leg = st.number_input(
+            "Left leg (cm)", value=last_measurement.left_leg
+        )
+        right_leg = st.number_input(
+            "Right leg (cm)", value=last_measurement.right_leg
+        )
+        left_calf = st.number_input(
+            "Left calf (cm)", value=last_measurement.left_calf
+        )
         right_calf = st.number_input(
             "Right calf (cm)", value=last_measurement.right_calf
         )
-        shoulders = st.number_input("Shoulders (cm)", value=last_measurement.shoulders)
+        shoulders = st.number_input(
+            "Shoulders (cm)", value=last_measurement.shoulders
+        )
         trunk = st.number_input("Trunk (cm)", value=last_measurement.trunk)
         pelvis = st.number_input("Pelvis (cm)", value=last_measurement.pelvis)
 
@@ -127,7 +151,9 @@ if last_measurement:
                     f"Height updated from {last_measurement.height} cm to {height} cm"
                 )
             if neck != last_measurement.neck:
-                st.write(f"Neck updated from {last_measurement.neck} cm to {neck} cm")
+                st.write(
+                    f"Neck updated from {last_measurement.neck} cm to {neck} cm"
+                )
             if neck_to_shoulder != last_measurement.neck_to_shoulder:
                 st.write(
                     f"Neck to shoulder length updated from {last_measurement.neck_to_shoulder} cm to {neck_to_shoulder} cm"
@@ -137,7 +163,9 @@ if last_measurement:
                     f"Sleeve length updated from {last_measurement.sleeve} cm to {sleeve} cm"
                 )
             if bust != last_measurement.bust:
-                st.write(f"Bust updated from {last_measurement.bust} cm to {bust} cm")
+                st.write(
+                    f"Bust updated from {last_measurement.bust} cm to {bust} cm"
+                )
             if left_arm != last_measurement.left_arm:
                 st.write(
                     f"Left arm updated from {last_measurement.left_arm} cm to {left_arm} cm"
@@ -151,7 +179,9 @@ if last_measurement:
                     f"Waist updated from {last_measurement.waist} cm to {waist} cm"
                 )
             if hip != last_measurement.hip:
-                st.write(f"Hip updated from {last_measurement.hip} cm to {hip} cm")
+                st.write(
+                    f"Hip updated from {last_measurement.hip} cm to {hip} cm"
+                )
             if inseam_to_ankle != last_measurement.inseam_to_ankle:
                 st.write(
                     f"Inseam to ankle length updated from {last_measurement.inseam_to_ankle} cm to {inseam_to_ankle} cm"
@@ -205,14 +235,18 @@ if last_composition:
         value = None
         if last_composition.muscle_percentage is not None:
             value = last_composition.muscle_percentage * 100
-        muscle_percentage = st.number_input("Muscle mass percentage (%)", value=value)
+        muscle_percentage = st.number_input(
+            "Muscle mass percentage (%)", value=value
+        )
         if muscle_percentage is not None:
             muscle_percentage /= 100
 
         value = None
         if last_composition.bone_percentage is not None:
             value = last_composition.bone_percentage * 100
-        bone_percentage = st.number_input("Bone mass percentage (%)", value=value)
+        bone_percentage = st.number_input(
+            "Bone mass percentage (%)", value=value
+        )
         if bone_percentage is not None:
             bone_percentage /= 100
 
@@ -238,7 +272,9 @@ if last_composition:
             if fat_percentage != last_composition.fat_percentage:
                 last_fat_float_or_none = None
                 if last_composition.fat_percentage is not None:
-                    last_fat_float_or_none = last_composition.fat_percentage * 100
+                    last_fat_float_or_none = (
+                        last_composition.fat_percentage * 100
+                    )
                 fat_float_or_none = None
                 if fat_percentage is not None:
                     fat_float_or_none = fat_percentage * 100
@@ -249,7 +285,9 @@ if last_composition:
             if muscle_percentage != last_composition.muscle_percentage:
                 last_muscle_float_or_none = None
                 if last_composition.muscle_percentage is not None:
-                    last_muscle_float_or_none = last_composition.muscle_percentage * 100
+                    last_muscle_float_or_none = (
+                        last_composition.muscle_percentage * 100
+                    )
                 muscle_float_or_none = None
                 if muscle_percentage is not None:
                     muscle_float_or_none = muscle_percentage * 100
@@ -260,7 +298,9 @@ if last_composition:
             if bone_percentage != last_composition.bone_percentage:
                 last_bone_float_or_none = None
                 if last_composition.bone_percentage is not None:
-                    last_bone_float_or_none = last_composition.bone_percentage * 100
+                    last_bone_float_or_none = (
+                        last_composition.bone_percentage * 100
+                    )
                 bone_float_or_none = None
                 if bone_percentage is not None:
                     bone_float_or_none = bone_percentage * 100
@@ -271,7 +311,9 @@ if last_composition:
             if water_percentage != last_composition.water_percentage:
                 last_water_float_or_none = None
                 if last_composition.water_percentage is not None:
-                    last_water_float_or_none = last_composition.water_percentage * 100
+                    last_water_float_or_none = (
+                        last_composition.water_percentage * 100
+                    )
                 water_float_or_none = None
                 if water_percentage is not None:
                     water_float_or_none = water_percentage * 100
