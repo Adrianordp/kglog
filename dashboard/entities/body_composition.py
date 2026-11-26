@@ -4,6 +4,7 @@ from datetime import datetime
 
 @dataclass
 class BodyComposition:
+    measure_date: datetime
     weight: float
 
     id: int
@@ -19,7 +20,6 @@ class BodyComposition:
     is_muscle_estimated: bool | None = None
     is_visceral_fat_estimated: bool | None = None
     is_water_estimated: bool | None = None
-    measure_date: datetime | None = None
     muscle_kg: float | None = None
     muscle_percentage: float | None = None
     visceral_fat: float | None = None
