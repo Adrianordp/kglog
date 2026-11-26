@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.core.settings import settings_obj
 from app.core.version import get_version
 from app.routers import (
     body_composition_route,
@@ -40,6 +41,12 @@ def read_root():
 def read_health():
     """Health check endpoint."""
     return {"status": "ok"}
+
+
+@app.get("/db", tags=["DB"])
+def get_db_url():
+    """Database URL endpoint."""
+    return {"database_url": settings_obj.DATABASE_URL}
 
 
 app.include_router(user_route.router)
