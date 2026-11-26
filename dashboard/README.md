@@ -23,6 +23,6 @@ measurements and body composition data for users in the KGLOG system.
 ## Running the Dashboard with uv
 Run the Streamlit dashboard:
 ```bash
-uv run streamlit run main.py
+uv run streamlit run main.py --server.runOnSave true
 ```
 
