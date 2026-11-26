@@ -3,45 +3,46 @@ import os
 import httpx
 import streamlit as st
 from dotenv import load_dotenv
-from schemas.composition import CompositionRead
-from schemas.measurements import MeasurementRead
-from schemas.user import UserRead
+
+from entities.body_composition import BodyComposition
+from entities.body_measurements import BodyMeasurements
+from entities.user import User
 
 load_dotenv()
 
 API_HOST = os.getenv("API_HOST", "localhost")
-API_PORT = os.getenv("API_PORT", "8000")
+API_PORT = os.getenv("API_PORT", "8001")
 API_BASE = f"http://{API_HOST}:{API_PORT}"
 
 
-def get_users() -> list[UserRead]:
+def get_users() -> list[User]:
     url = f"{API_BASE}/users/"
     response = httpx.get(url)
 
     if response.status_code == 200:
-        return [UserRead(**user) for user in response.json()]
+        return [User(**user) for user in response.json()]
     else:
         st.error(f"Failed to fetch users: {response.status_code}")
         return []
 
 
-def get_user(user_id) -> UserRead | None:
+def get_user(user_id) -> User | None:
     url = f"{API_BASE}/users/{user_id}"
     response = httpx.get(url)
 
     if response.status_code == 200:
-        return UserRead(**response.json())
+        return User(**response.json())
     else:
         st.error(f"Failed to fetch user {user_id}: {response.status_code}")
         return None
 
 
-def get_body_measurements(user_id) -> list[MeasurementRead] | None:
+def get_body_measurements(user_id) -> list[BodyMeasurements] | None:
     url = f"{API_BASE}/body_measurements/user/{user_id}"
     response = httpx.get(url)
 
     if response.status_code == 200:
-        return [MeasurementRead(**measurement) for measurement in response.json()]
+        return [BodyMeasurements(**measurement) for measurement in response.json()]
     else:
         st.error(
             f"Failed to fetch body measurements for user {user_id}: {response.status_code}"
@@ -49,12 +50,12 @@ def get_body_measurements(user_id) -> list[MeasurementRead] | None:
         return None
 
 
-def get_body_composition(user_id) -> list[CompositionRead] | None:
+def get_body_composition(user_id) -> list[BodyComposition] | None:
     url = f"{API_BASE}/body_composition/user/{user_id}"
     response = httpx.get(url)
 
     if response.status_code == 200:
-        return [CompositionRead(**composition) for composition in response.json()]
+        return [BodyComposition(**composition) for composition in response.json()]
     else:
         st.error(
             f"Failed to fetch body composition for user {user_id}: {response.status_code}"
@@ -70,21 +71,21 @@ first_user_measurements = get_body_measurements(users[0].id) if users else None
 first_user_composition = get_body_composition(users[0].id) if users else None
 
 st.markdown("## First user")
-st.json(first_user.model_dump_json())
+st.json(first_user.__dict__)
 
-st.markdown("## Body Measurements")
+st.markdown("## Last Body Measurements")
 last_measurement = first_user_measurements[-1] if first_user_measurements else None
 
 if last_measurement:
-    st.json(last_measurement.model_dump_json())
+    st.json(last_measurement.__dict__)
 else:
     st.write("No body measurements found for the first user.")
 
-st.markdown("## Body Composition")
+st.markdown("## Last Body Composition")
 last_composition = first_user_composition[-1] if first_user_composition else None
 
 if last_composition:
-    st.json(last_composition.model_dump_json())
+    st.json(last_composition.__dict__)
 else:
     st.write("No body composition data found for the first user.")
 
@@ -193,34 +194,39 @@ if last_composition:
             "Measurement date", value=last_composition.measure_date
         )
         weight = st.number_input("Weight (kg)", value=last_composition.weight)
-        fat_percentage = (
-            st.number_input(
-                "Body fat percentage (%)", value=last_composition.fat_percentage * 100
-            )
-            / 100
-        )
-        muscle_percentage = (
-            st.number_input(
-                "Muscle mass percentage (%)",
-                value=last_composition.muscle_percentage * 100,
-            )
-            / 100
-        )
-        bone_percentage = (
-            st.number_input(
-                "Bone mass percentage (%)", value=last_composition.bone_percentage * 100
-            )
-            / 100
-        )
-        water_percentage = (
-            st.number_input(
-                "Water percentage (%)", value=last_composition.water_percentage * 100
-            )
-            / 100
-        )
-        visceral_fat = st.number_input(
-            "Visceral fat level (cm²)", value=last_composition.visceral_fat
-        )
+
+        value = None
+        if last_composition.fat_percentage is not None:
+            value = last_composition.fat_percentage * 100
+        fat_percentage = st.number_input("Body fat percentage (%)", value=value)
+        if fat_percentage is not None:
+            fat_percentage /= 100
+
+        value = None
+        if last_composition.muscle_percentage is not None:
+            value = last_composition.muscle_percentage * 100
+        muscle_percentage = st.number_input("Muscle mass percentage (%)", value=value)
+        if muscle_percentage is not None:
+            muscle_percentage /= 100
+
+        value = None
+        if last_composition.bone_percentage is not None:
+            value = last_composition.bone_percentage * 100
+        bone_percentage = st.number_input("Bone mass percentage (%)", value=value)
+        if bone_percentage is not None:
+            bone_percentage /= 100
+
+        value = None
+        if last_composition.water_percentage is not None:
+            value = last_composition.water_percentage * 100
+        water_percentage = st.number_input("Water percentage (%)", value=value)
+        if water_percentage is not None:
+            water_percentage /= 100
+
+        value = None
+        if last_composition.visceral_fat is not None:
+            value = last_composition.visceral_fat
+        visceral_fat = st.number_input("Visceral fat level (cm²)", value=value)
 
         submit = st.form_submit_button("Update")
 
@@ -230,20 +236,48 @@ if last_composition:
                     f"Weight updated from {last_composition.weight} kg to {weight} kg"
                 )
             if fat_percentage != last_composition.fat_percentage:
+                last_fat_float_or_none = None
+                if last_composition.fat_percentage is not None:
+                    last_fat_float_or_none = last_composition.fat_percentage * 100
+                fat_float_or_none = None
+                if fat_percentage is not None:
+                    fat_float_or_none = fat_percentage * 100
+
                 st.write(
-                    f"Body fat percentage updated from {last_composition.fat_percentage * 100}% to {fat_percentage * 100}%"
+                    f"Body fat percentage updated from {last_fat_float_or_none}% to {fat_float_or_none}%"
                 )
             if muscle_percentage != last_composition.muscle_percentage:
+                last_muscle_float_or_none = None
+                if last_composition.muscle_percentage is not None:
+                    last_muscle_float_or_none = last_composition.muscle_percentage * 100
+                muscle_float_or_none = None
+                if muscle_percentage is not None:
+                    muscle_float_or_none = muscle_percentage * 100
+
                 st.write(
-                    f"Muscle mass percentage updated from {last_composition.muscle_percentage * 100}% to {muscle_percentage * 100}%"
+                    f"Muscle mass percentage updated from {last_muscle_float_or_none}% to {muscle_float_or_none}%"
                 )
             if bone_percentage != last_composition.bone_percentage:
+                last_bone_float_or_none = None
+                if last_composition.bone_percentage is not None:
+                    last_bone_float_or_none = last_composition.bone_percentage * 100
+                bone_float_or_none = None
+                if bone_percentage is not None:
+                    bone_float_or_none = bone_percentage * 100
+
                 st.write(
-                    f"Bone mass percentage updated from {last_composition.bone_percentage * 100}% to {bone_percentage * 100}%"
+                    f"Bone mass percentage updated from {last_bone_float_or_none}% to {bone_float_or_none}%"
                 )
             if water_percentage != last_composition.water_percentage:
+                last_water_float_or_none = None
+                if last_composition.water_percentage is not None:
+                    last_water_float_or_none = last_composition.water_percentage * 100
+                water_float_or_none = None
+                if water_percentage is not None:
+                    water_float_or_none = water_percentage * 100
+
                 st.write(
-                    f"Water percentage updated from {last_composition.water_percentage * 100}% to {water_percentage * 100}%"
+                    f"Water percentage updated from {last_water_float_or_none}% to {water_float_or_none}%"
                 )
             if visceral_fat != last_composition.visceral_fat:
                 st.write(

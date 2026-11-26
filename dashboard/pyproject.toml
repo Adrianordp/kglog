@@ -10,3 +10,9 @@ dependencies = [
     "pydantic[email]>=2.12.5",
     "streamlit>=1.55.0",
 ]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "ruff>=0.17.6",
+]
