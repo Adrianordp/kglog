@@ -63,11 +63,15 @@ def get_body_composition(user_id) -> list[BodyComposition] | None:
     response = httpx.get(url)
 
     if response.status_code == 200:
-        bc = [BodyComposition(**composition) for composition in response.json()]
-        print(f"response.json: {response.json()}")
-        for c in bc:
-            c.measure_date = datetime.fromisoformat(c.measure_date)
-        return [c for c in bc]
+        bc = []
+        for composition in response.json():
+            measurement_date = composition.get("measure_date")
+            if measurement_date:
+                composition["measure_date"] = datetime.fromisoformat(
+                    measurement_date
+                )
+            bc.append(BodyComposition(**composition))
+        return bc
     else:
         st.error(
             f"Failed to fetch body composition for user {user_id}: "
