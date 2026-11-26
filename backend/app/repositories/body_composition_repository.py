@@ -52,8 +52,10 @@ class BodyCompositionRepository:
         """
         Get body compositions by user ID.
         """
-        stmt = select(BodyCompositionModel).where(
-            BodyCompositionModel.id_user == id_user
+        stmt = (
+            select(BodyCompositionModel)
+            .where(BodyCompositionModel.id_user == id_user)
+            .order_by(BodyCompositionModel.measure_date)
         )
         query = await self.session.execute(stmt)
         result = query.scalars().all()
