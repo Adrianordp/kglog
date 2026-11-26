@@ -1,0 +1,47 @@
+services:
+  api:
+    image: ghcr.io/adrianordp/kglog_api:v0.1.0
+    build: .
+    container_name: kglog_api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 4
+    ports:
+      - "0.0.0.0:8001:8001"
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      - db
+    networks:
+      - kglog_shared
+    user: "${UID}:${GID}" # Run as the same user as host
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8001/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  db:
+    image: postgres:15
+    container_name: kglog_db
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: kglog
+      POSTGRES_PASSWORD: kglog
+      POSTGRES_DB: kglog
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - kglog_shared
+
+volumes:
+  pgdata:
+
+networks:
+  kglog_shared:
+    name: kglog_shared
+    driver: bridge
