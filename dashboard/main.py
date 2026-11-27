@@ -15,7 +15,7 @@ from entities.user import User
 
 load_dotenv()
 
-API_HOST = os.getenv("API_HOST", "localhost")
+API_HOST = os.getenv("API_HOST", "api")
 API_PORT = os.getenv("API_PORT", "8001")
 API_BASE = f"http://{API_HOST}:{API_PORT}"
 

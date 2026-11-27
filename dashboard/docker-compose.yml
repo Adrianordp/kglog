@@ -1,0 +1,21 @@
+services:
+  dashboard:
+    image: ghcr.io/adrianordp/kglog_dashboard:v0.1.0
+    build: .
+    container_name: kglog_dashboard
+    command: uv run streamlit run main.py
+    ports:
+      - "0.0.0.0:8501:8501"
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - kglog_shared
+    user: "${UID}:${GID}"
+    restart: unless-stopped
+
+networks:
+  kglog_shared:
+    name: kglog_shared
+    driver: bridge

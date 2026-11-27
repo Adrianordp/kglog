@@ -1,0 +1,77 @@
+services:
+  api:
+    image: ghcr.io/adrianordp/kglog_api:v0.1.0
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kglog_api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8001 --workers 4
+    ports:
+      - "0.0.0.0:8001:8001"
+    env_file:
+      - ./backend/.env
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - kglog_shared
+    user: "${UID}:${GID}"
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8001/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  db:
+    image: postgres:15
+    container_name: kglog_db
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: kglog
+      POSTGRES_PASSWORD: kglog
+      POSTGRES_DB: kglog
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U kglog -d kglog" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kglog_shared
+
+  dashboard:
+    image: ghcr.io/adrianordp/kglog_dashboard:v0.1.0
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    container_name: kglog_dashboard
+    command: uv run streamlit run main.py --server.address 0.0.0.0 --server.port 8501
+    ports:
+      - "0.0.0.0:8501:8501"
+    environment:
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - kglog_shared
+    user: "${UID}:${GID}"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+    external: true
+    name: backend_pgdata
+
+networks:
+  kglog_shared:
+    name: kglog_shared
+    driver: bridge
+    external: true
