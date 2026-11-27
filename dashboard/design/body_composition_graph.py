@@ -5,6 +5,8 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
+from entities.body_composition import BodyComposition
+
 
 @dataclass
 class WeightMeasurement:
@@ -14,7 +16,7 @@ class WeightMeasurement:
 
 
 class BodyCompositionGraph:
-    def __init__(self, first_user_composition):
+    def __init__(self, first_user_composition: list[BodyComposition]):
         self.first_user_composition = first_user_composition
 
         self.weight_measurements: list[WeightMeasurement] = []
