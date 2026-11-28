@@ -10,6 +10,7 @@ from app.core.exceptions import (
 )
 from app.core.security import get_password_hash
 from app.entities.user import User
+from app.routers.log import LOG
 from app.schemas.user_schema import UserCreate, UserRead, UserUpdate
 from app.services.user_services import UserServices
 from app.services.user_services_dto import UserUpdateDTO
@@ -36,6 +37,10 @@ async def create_user_endpoint(
     """
     Create a new user with the provided information.
     """
+    LOG.info("create_user_endpoint")
+    LOG.debug("user_service: %s", user_service)
+    LOG.debug("user: %s", user)
+
     user_entity = User(
         username=user.username,
         email=user.email,
@@ -46,10 +51,13 @@ async def create_user_endpoint(
     try:
         created_user = await user_service.create_user(user_entity)
     except CannotSetIdException as err:
+        LOG.error("Error creating user: %s", err)
         raise HTTPException(
             status_code=400, detail=f"Error creating user: {err}"
         )
-    return UserRead(**created_user.__dict__)
+    user_read = UserRead(**created_user.__dict__)
+    LOG.info("user_read: %s", user_read)
+    return user_read
 
 
 @router.get(
@@ -65,8 +73,11 @@ async def get_users_endpoint(
     """
     Retrieve a list of all users in the system.
     """
+    LOG.info("get_users_endpoint")
     users = await user_service.get_users()
-    return [UserRead(**u.__dict__) for u in users]
+    user_reads = [UserRead(**u.__dict__) for u in users]
+    LOG.info("user_reads: %s", user_reads)
+    return user_reads
 
 
 @router.get(
@@ -86,14 +97,18 @@ async def get_user_by_id_endpoint(
     """
     Retrieve a user by their unique ID.
     """
+    LOG.info("get_user_by_id_endpoint: id=%s", id)
     user = await user_service.get_user_by_id(id)
 
     if not user:
+        LOG.error("User with id %s not found", id)
         raise HTTPException(
             status_code=404, detail=f"User with id {id} not found"
         )
 
-    return UserRead(**user.__dict__)
+    user_read = UserRead(**user.__dict__)
+    LOG.info("user_read: %s", user_read)
+    return user_read
 
 
 @router.put(
@@ -120,6 +135,9 @@ async def update_user_endpoint(
     - **email**: User's email address
     - **password**: User's password (will be hashed before storing)
     """
+    LOG.info("update_user_endpoint")
+    LOG.debug("id: %s", id)
+    LOG.debug("user: %s", user)
     user_entity = User(
         username=user.username,
         email=user.email,
@@ -132,11 +150,15 @@ async def update_user_endpoint(
     try:
         updated_user = await user_service.update_user(id, user_update_dto)
     except CannotChangeIdException as err:
+        LOG.error("Cannot change ID: %s", err)
         raise HTTPException(status_code=400, detail=str(err))
     except UserNotFoundException as err:
+        LOG.error("User not found: %s", err)
         raise HTTPException(status_code=404, detail=str(err))
 
-    return UserRead(**updated_user.__dict__)
+    user_read = UserRead(**updated_user.__dict__)
+    LOG.info("user_read: %s", user_read)
+    return user_read
 
 
 @router.delete(
@@ -155,7 +177,11 @@ async def delete_user_endpoint(
     """
     Delete a user by their unique ID.
     """
+    LOG.info("delete_user_endpoint")
+    LOG.debug("id: %s", id)
     try:
         await user_service.delete_user(id)
     except UserNotFoundException as err:
+        LOG.error("User not found: %s", err)
         raise HTTPException(status_code=404, detail=str(err))
+    LOG.info("User deleted successfully")

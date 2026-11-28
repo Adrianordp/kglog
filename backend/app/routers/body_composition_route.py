@@ -11,6 +11,7 @@ from app.core.exceptions import (
     UserNotFoundException,
 )
 from app.entities.body_composition import BodyComposition
+from app.routers.log import LOG
 from app.schemas.body_composition_schema import (
     BodyCompositionCreate,
     BodyCompositionRead,
@@ -42,18 +43,26 @@ async def create_body_composition_endpoint(
     """
     Create a new body composition with the provided information.
     """
+    LOG.info("create_body_composition_endpoint")
+    LOG.debug("body_composition: %s", body_composition)
     entity = BodyComposition(**body_composition.__dict__)
     try:
         composition = await service.create_body_composition(entity)
     except CannotSetIdException as err:
+        LOG.error("Cannot set ID: %s", err)
         raise HTTPException(status_code=400, detail=str(err))
     except CannotChangeIdException as err:
+        LOG.error("Cannot change ID: %s", err)
         raise HTTPException(status_code=400, detail=str(err))
     except BodyMeasurementsNotFoundException as err:
+        LOG.error("Body measurements not found: %s", err)
         raise HTTPException(status_code=404, detail=str(err))
     except UserNotFoundException as err:
+        LOG.error("User not found: %s", err)
         raise HTTPException(status_code=404, detail=str(err))
-    return BodyCompositionRead(**composition.__dict__)
+    composition_read = BodyCompositionRead(**composition.__dict__)
+    LOG.info("composition_read: %s", composition_read)
+    return composition_read
 
 
 @router.get(
@@ -71,8 +80,13 @@ async def get_body_compositions_endpoint(
     """
     Retrieve a list of all body compositions.
     """
+    LOG.info("get_body_compositions_endpoint")
     compositions = await service.get_body_compositions()
-    return [BodyCompositionRead(**c.__dict__) for c in compositions]
+    composition_reads = [
+        BodyCompositionRead(**c.__dict__) for c in compositions
+    ]
+    LOG.info("composition_reads: %s", composition_reads)
+    return composition_reads
 
 
 @router.get(
@@ -95,12 +109,17 @@ async def get_body_composition_by_id_endpoint(
     """
     Retrieve details of a specific body composition by its ID.
     """
+    LOG.info("get_body_composition_by_id_endpoint")
+    LOG.debug("id: %s", id)
     body_composition = await service.get_body_composition_by_id(id)
     if not body_composition:
+        LOG.error("Body composition not found for id: %s", id)
         raise HTTPException(
             status_code=404, detail="Body composition not found"
         )
-    return BodyCompositionRead(**body_composition.__dict__)
+    composition_read = BodyCompositionRead(**body_composition.__dict__)
+    LOG.info("composition_read: %s", composition_read)
+    return composition_read
 
 
 @router.get(
@@ -123,12 +142,19 @@ async def get_body_compositions_by_user_id_endpoint(
     """
     Retrieve a list of body compositions for a specific user.
     """
+    LOG.info("get_body_compositions_by_user_id_endpoint")
+    LOG.debug("id_user: %s", id_user)
     try:
         compositions = await service.get_body_compositions_by_user_id(id_user)
     except UserNotFoundException as err:
+        LOG.error("User not found: %s", err)
         raise HTTPException(status_code=404, detail=str(err))
 
-    return [BodyCompositionRead(**c.__dict__) for c in compositions]
+    composition_reads = [
+        BodyCompositionRead(**c.__dict__) for c in compositions
+    ]
+    LOG.info("composition_reads: %s", composition_reads)
+    return composition_reads
 
 
 @router.put(
@@ -153,15 +179,22 @@ async def update_body_composition_endpoint(
     """
     Update an existing body composition with the provided information.
     """
+    LOG.info("update_body_composition_endpoint")
+    LOG.debug("id: %s", id)
+    LOG.debug("body_composition: %s", body_composition)
     try:
         updated_composition = await service.update_body_composition(
             id, BodyComposition(**body_composition.__dict__)
         )
     except CannotChangeIdException as err:
+        LOG.error("Cannot change ID: %s", err)
         raise HTTPException(status_code=400, detail=str(err))
     except BodyCompositionNotFoundException as err:
+        LOG.error("Body composition not found: %s", err)
         raise HTTPException(status_code=404, detail=str(err))
-    return BodyCompositionRead(**updated_composition.__dict__)
+    composition_read = BodyCompositionRead(**updated_composition.__dict__)
+    LOG.info("composition_read: %s", composition_read)
+    return composition_read
 
 
 @router.delete(
@@ -183,7 +216,11 @@ async def delete_body_composition_endpoint(
     """
     Delete an existing body composition by its ID.
     """
+    LOG.info("delete_body_composition_endpoint")
+    LOG.debug("id: %s", id)
     try:
         await service.delete_body_composition(id)
     except BodyCompositionNotFoundException as err:
+        LOG.error("Body composition not found: %s", err)
         raise HTTPException(status_code=404, detail=str(err))
+    LOG.info("Body composition deleted successfully")

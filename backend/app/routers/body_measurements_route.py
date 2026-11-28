@@ -10,6 +10,7 @@ from app.core.exceptions import (
     UserNotFoundException,
 )
 from app.entities.body_measurements import BodyMeasurements
+from app.routers.log import LOG
 from app.schemas.body_measurements_schema import (
     BodyMeasurementCreate,
     BodyMeasurementRead,
@@ -41,16 +42,22 @@ async def create_body_measurement_endpoint(
     """
     Create a new body measurement with the provided information.
     """
+    LOG.info("create_body_measurement_endpoint")
+    LOG.debug("body_measurement: %s", body_measurement)
     entity = BodyMeasurements(**body_measurement.__dict__)
     try:
         measurement = await body_measurements_service.create_body_measurement(
             entity
         )
     except CannotSetIdException as err:
+        LOG.error("Cannot set ID: %s", err)
         raise HTTPException(status_code=400, detail=str(err))
     except UserNotFoundException as err:
+        LOG.error("User not found: %s", err)
         raise HTTPException(status_code=404, detail=str(err))
-    return BodyMeasurementRead(**measurement.__dict__)
+    measurement_read = BodyMeasurementRead(**measurement.__dict__)
+    LOG.info("measurement_read: %s", measurement_read)
+    return measurement_read
 
 
 @router.get(
@@ -73,8 +80,13 @@ async def get_body_measurements_endpoint(
     """
     Retrieve a list of all body measurements.
     """
+    LOG.info("get_body_measurements_endpoint")
     measurements = await body_measurements_service.get_body_measurements()
-    return [BodyMeasurementRead(**m.__dict__) for m in measurements]
+    measurement_reads = [
+        BodyMeasurementRead(**m.__dict__) for m in measurements
+    ]
+    LOG.info("measurement_reads: %s", measurement_reads)
+    return measurement_reads
 
 
 @router.get(
@@ -97,16 +109,21 @@ async def get_body_measurement_by_id_endpoint(
     """
     Retrieve details of a body measurement by its unique ID.
     """
+    LOG.info("get_body_measurement_by_id_endpoint")
+    LOG.debug("id: %s", id)
     body_measurement = (
         await body_measurements_service.get_body_measurement_by_id(id)
     )
 
     if not body_measurement:
+        LOG.error("Body measurement not found: id=%s", id)
         raise HTTPException(
             status_code=404, detail="Body measurement not found"
         )
 
-    return BodyMeasurementRead(**body_measurement.__dict__)
+    measurement_read = BodyMeasurementRead(**body_measurement.__dict__)
+    LOG.info("measurement_read: %s", measurement_read)
+    return measurement_read
 
 
 @router.get(
@@ -131,6 +148,8 @@ async def get_body_measurements_by_user_id_endpoint(
     """
     Retrieve a list of body measurements for a specific user by their unique ID.
     """
+    LOG.info("get_body_measurements_by_user_id_endpoint")
+    LOG.debug("user_id: %s", user_id)
     try:
         measurements = (
             await body_measurements_service.get_body_measurement_by_user_id(
@@ -138,12 +157,15 @@ async def get_body_measurements_by_user_id_endpoint(
             )
         )
     except UserNotFoundException as err:
+        LOG.error("User not found: %s", err)
         raise HTTPException(status_code=404, detail=str(err))
-    return (
+    measurement_reads = (
         [BodyMeasurementRead(**m.__dict__) for m in measurements]
         if measurements
         else []
     )
+    LOG.info("measurement_reads: %s", measurement_reads)
+    return measurement_reads
 
 
 @router.put(
@@ -168,16 +190,24 @@ async def update_body_measurement_endpoint(
     """
     Update the details of an existing body measurement by its unique ID.
     """
+    LOG.info("update_body_measurement_endpoint")
+    LOG.debug("id: %s", id)
+    LOG.debug("body_measurement: %s", body_measurement)
     entity = BodyMeasurements(**body_measurement.__dict__)
     try:
         updated_body_measurement = (
             await body_measurements_service.update_body_measurement(id, entity)
         )
-        return BodyMeasurementRead(**updated_body_measurement.__dict__)
     except BodyMeasurementsNotFoundException as err:
+        LOG.error("Body measurement not found: %s", err)
         raise HTTPException(status_code=404, detail=str(err))
     except CannotChangeIdException as err:
+        LOG.error("Cannot change ID: %s", err)
         raise HTTPException(status_code=400, detail=str(err))
+
+    measurement_read = BodyMeasurementRead(**updated_body_measurement.__dict__)
+    LOG.info("measurement_read: %s", measurement_read)
+    return measurement_read
 
 
 @router.delete(
@@ -199,7 +229,11 @@ async def delete_body_measurement_endpoint(
     """
     Delete an existing body measurement by its unique ID.
     """
+    LOG.info("delete_body_measurement_endpoint")
+    LOG.debug("id: %s", id)
     try:
         await body_measurements_service.delete_body_measurement(id)
     except BodyMeasurementsNotFoundException as err:
+        LOG.error("Body measurement not found: %s", err)
         raise HTTPException(status_code=404, detail=str(err))
+    LOG.info("Body measurement deleted successfully")
