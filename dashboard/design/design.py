@@ -14,13 +14,13 @@ class Design:
         self.body_composition_section = BodyCompositionSection(
             self.selected_user.id
         )
-        self.bcs = self.body_composition_section.get_body_compositions(
+        body_compositions = self.body_composition_section.body_compositions
+        self.body_composition_section.edit_last_body_composition(
+            body_compositions
+        )
+        self.body_composition_section.add_body_composition(
             self.selected_user.id
         )
-        self.body_composition_section.edit_last_body_composition(self.bcs)
-        self.body_composition_section.add_body_composition(
-            measure_date="2024-06-01", weight=70, user_id=self.selected_user.id
-        )
 
-        self.body_composition_graph = BodyCompositionGraph(self.bcs)
+        self.body_composition_graph = BodyCompositionGraph(body_compositions)
         self.body_composition_graph.render()
