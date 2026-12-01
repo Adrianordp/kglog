@@ -23,3 +23,4 @@ class Design:
         )
 
         self.body_composition_graph = BodyCompositionGraph(self.bcs)
+        self.body_composition_graph.render()

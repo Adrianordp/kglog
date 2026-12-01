@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime
 
 import altair as alt
 import pandas as pd
@@ -16,94 +17,120 @@ class WeightMeasurement:
 
 
 class BodyCompositionGraph:
-    def __init__(self, first_user_composition: list[BodyComposition]):
-        self.first_user_composition = first_user_composition
+    def __init__(self, user_composition: Sequence[BodyComposition]) -> None:
+        self.user_composition = list(user_composition)
+        self.weight_measurements = self._build_series(self.user_composition)
 
-        self.weight_measurements: list[WeightMeasurement] = []
+    def render(self) -> None:
+        if not self.weight_measurements:
+            st.info("Sem medições de peso disponíveis para exibir o gráfico.")
+            return
 
-        for composition in first_user_composition:
-            self.weight_measurements.append(
-                WeightMeasurement(
-                    weight=composition.weight, datetime=composition.measure_date
-                )
+        df = self._to_dataframe(self.weight_measurements)
+        chart = self._build_chart(df)
+        st.altair_chart(chart, height="content", use_container_width=True)
+
+    def _build_series(
+        self, compositions: Sequence[BodyComposition]
+    ) -> list[WeightMeasurement]:
+        daily_real = self._extract_daily_measurements(compositions)
+        if not daily_real:
+            return []
+
+        ordered_dates = sorted(daily_real.keys())
+        if len(ordered_dates) == 1:
+            single_day = ordered_dates[0]
+            return [daily_real[single_day]]
+
+        return self._interpolate_missing_days(daily_real, ordered_dates)
+
+    @staticmethod
+    def _extract_daily_measurements(
+        compositions: Sequence[BodyComposition],
+    ) -> dict[date, WeightMeasurement]:
+        sorted_compositions = sorted(
+            compositions, key=lambda item: item.measure_date
+        )
+        by_day: dict[date, WeightMeasurement] = {}
+
+        for item in sorted_compositions:
+            day = item.measure_date.date()
+            # Mantém a medição mais recente do dia caso haja mais de uma
+            by_day[day] = WeightMeasurement(
+                weight=item.weight, datetime=item.measure_date
             )
 
-        first_day = first_user_composition[0].measure_date.date()
-        last_day = first_user_composition[-1].measure_date.date()
-        self.days_range = [
-            first_day + timedelta(days=i)
-            for i in range((last_day - first_day).days + 1)
-        ]
+        return by_day
 
-        previous_measurement = None
-        wm_generator = (wm for wm in self.weight_measurements)
-        for current_day in self.days_range:
-            if current_day in [
-                wm.datetime.date() for wm in self.weight_measurements
-            ]:
-                previous_measurement = next(
-                    (
-                        wm
-                        for wm in wm_generator
-                        if wm.datetime.date() == current_day
-                    ),
-                    None,
-                )
+    @staticmethod
+    def _interpolate_missing_days(
+        daily_real: dict[date, WeightMeasurement], ordered_dates: list[date]
+    ) -> list[WeightMeasurement]:
+        series: list[WeightMeasurement] = []
+
+        for idx, start_day in enumerate(ordered_dates[:-1]):
+            end_day = ordered_dates[idx + 1]
+            start_wm = daily_real[start_day]
+            end_wm = daily_real[end_day]
+
+            series.append(start_wm)
+
+            total_days = (end_day - start_day).days
+            if total_days <= 1:
                 continue
-            next_measurement = None
-            for wm in self.weight_measurements:
-                if wm.datetime.date() > current_day:
-                    next_measurement = wm
-                    break
 
-            if previous_measurement and next_measurement:
-                interpolated_weight = previous_measurement.weight + (
-                    next_measurement.weight - previous_measurement.weight
-                ) * (
-                    (current_day - previous_measurement.datetime.date()).days
-                ) / (
-                    (
-                        next_measurement.datetime.date()
-                        - previous_measurement.datetime.date()
-                    ).days
+            weight_delta = end_wm.weight - start_wm.weight
+            time_delta = end_wm.datetime - start_wm.datetime
+
+            for offset in range(1, total_days):
+                ratio = offset / total_days
+                interpolated_weight = round(
+                    start_wm.weight + weight_delta * ratio, 2
                 )
-                self.weight_measurements.append(
+                interpolated_time = start_wm.datetime + time_delta * ratio
+
+                series.append(
                     WeightMeasurement(
-                        weight=round(interpolated_weight, 2),
-                        datetime=datetime.combine(
-                            current_day, datetime.min.time()
-                        ),
+                        weight=interpolated_weight,
+                        datetime=interpolated_time,
                         estimated=True,
                     )
                 )
-                self.weight_measurements.sort(key=lambda wm: wm.datetime)
 
-        df = pd.DataFrame(
+        series.append(daily_real[ordered_dates[-1]])
+        return series
+
+    @staticmethod
+    def _to_dataframe(
+        measurements: Sequence[WeightMeasurement],
+    ) -> pd.DataFrame:
+        return pd.DataFrame(
             {
-                "Weight": [wm.weight for wm in self.weight_measurements],
-                "Datetime": [wm.datetime for wm in self.weight_measurements],
-                "Estimated": [wm.estimated for wm in self.weight_measurements],
+                "Weight": [wm.weight for wm in measurements],
+                "Datetime": [wm.datetime for wm in measurements],
+                "Estimated": [wm.estimated for wm in measurements],
             }
         )
-        chart = (
+
+    @staticmethod
+    def _build_chart(df: pd.DataFrame) -> alt.Chart:
+        return (
             alt.Chart(df)
             .mark_line(point=alt.OverlayMarkDef(stroke="black", filled=True))
             .encode(
-                x=alt.X("Datetime", axis=alt.Axis(title="Date")),
+                x=alt.X("Datetime:T", axis=alt.Axis(title="Date")),
                 y=alt.Y(
-                    "Weight",
+                    "Weight:Q",
                     axis=alt.Axis(title="Weight (kg)"),
                     scale=alt.Scale(
-                        domain=(df["Weight"].min(), df["Weight"].max())
+                        domain=(
+                            float(df["Weight"].min()),
+                            float(df["Weight"].max()),
+                        )
                     ),
                 ),
                 color=alt.condition(
                     alt.datum.Estimated, alt.value("red"), alt.value("blue")
                 ),
             )
-        )
-        st.altair_chart(
-            chart,
-            height="content",
-            use_container_width=True,
         )
