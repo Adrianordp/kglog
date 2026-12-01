@@ -82,14 +82,11 @@ class BodyCompositionSection:
                         f"{response.status_code}"
                     )
 
-    def edit_last_body_composition(
-        self, last_compositions: list[BodyComposition]
-    ):
+    def edit_last_body_composition(self, last_composition: BodyComposition):
         LOG.info("edit_last_body_composition")
-        LOG.debug("last_compositions: %s", last_compositions)
+        LOG.debug("last_composition: %s", last_composition)
 
         st.markdown("## Edit Body Composition")
-        last_composition = last_compositions[-1] if last_compositions else None
         if last_composition:
             with st.form("edit_composition_form"):
                 measure_date_input = st.datetime_input(
