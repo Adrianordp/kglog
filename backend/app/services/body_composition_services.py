@@ -64,12 +64,16 @@ class BodyCompositionServices:
             )
 
         if body_composition.weight is None:
-            LOG.error("Weight must be provided")
-            raise ValueError("Weight must be provided")
+            LOG.warning("Weight not provided")
+            return await self.repository.create_body_composition(
+                body_composition
+            )
 
         if body_composition.id_measurements is None:
-            LOG.error("Body measurements ID must be provided")
-            raise ValueError("Body measurements ID must be provided")
+            LOG.warning("Body measurements ID not provided")
+            return await self.repository.create_body_composition(
+                body_composition
+            )
 
         estimation = await self.estimate_body_composition_given_user(
             body_composition
